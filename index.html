@@ -1179,7 +1179,16 @@ try {
     <p>©www.hialo.vn®™ 11/2026<br>Hỗ trợ : <a href="mailto:hotro@hialo.vn">hotro@hialo.vn</a><br><a href="gioi-thieu.html">Giới thiệu</a> · <a href="thoa-thuan-nguoi-dung.html">Thỏa thuận người dùng</a><br><a href="chinh-sach-bao-mat.html">Chính sách bảo mật</a> · <a href="dieu-khoan-su-dung.html">Điều khoản sử dụng</a><br><a href="chinh-sach-cookie.html">Chính sách cookie</a> · <a href="chinh-sach-ban-quyen.html">Chính sách bản quyền</a> · <a href="chinh-sach-thuong-hieu.html">Chính sách thương hiệu</a><br><a href="kiem-soat-khach.html">Kiểm soát khách truy cập</a> · <a href="nguyen-tac-cong-dong.html">Nguyên tắc cộng đồng</a> · <a href="tro-nang.html">Trợ năng</a></p>
     <p style="margin:10px 0 2px"><a href="https://www.dmca.com/Protection/Status.aspx?ID=bd1d07c0-efba-4ee6-b4af-9d9a6e8109fb&refurl=https://www.dmca.com/badges.aspx" title="DMCA.com Protection Status" class="dmca-badge"><img src="https://images.dmca.com/Badges/dmca_protected_sml_120m.png?ID=bd1d07c0-efba-4ee6-b4af-9d9a6e8109fb" alt="DMCA.com Protection Status"></a><a href="https://www.trustpilot.com/review/hialo.vn" target="_blank" rel="noopener" title="Đánh giá trên Trustpilot" style="display:inline-block;background:#00b67a;color:#fff;font-weight:700;padding:7px 12px;border-radius:6px;text-decoration:none;margin:6px 0 0 8px;vertical-align:middle">★ Trustpilot</a></p>
     <script src="https://images.dmca.com/Badges/DMCABadgeHelper.min.js"></script>
-  </footer>
+  <!-- HIALO luot xem: dem luot truy cap -->
+<div id="hxLuotXem" style="text-align:center;margin:16px auto 8px;padding:10px 8px;font-size:14px;line-height:1.85">
+  <div style="font-weight:700;font-size:15px">👁️ Lượt xem</div>
+  <div>Tổng số: <strong id="hxTongXem">—</strong></div>
+  <div>Hôm nay: <strong id="hxXemHomNay">—</strong></div>
+</div>
+<script>
+(function(){fetch("https://gia.hialo.vn/luot-xem?web=hialo").then(function(r){return r.json();}).then(function(j){var a=document.getElementById("hxTongXem"),b=document.getElementById("hxXemHomNay");if(a&&typeof j.tong==="number")a.textContent=j.tong.toLocaleString("vi-VN");if(b&&typeof j.homNay==="number")b.textContent=j.homNay.toLocaleString("vi-VN");}).catch(function(){});})();
+</script>
+</footer>
 </div>
 
 <!-- ===== V4: THANH TAB ĐÁY (chỉ hiện ở chế độ máy chủ sau khi đăng nhập) ===== -->
