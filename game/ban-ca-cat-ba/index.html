@@ -45,7 +45,7 @@ footer a{color:#80deea}footer h2{font-size:17px;margin:14px 0 4px;color:#ffe082}
 </div>
 <footer>
 <h2>Bắn Cá Cát Bà</h2>
-<p>Game bắn cá giải trí: chạm hoặc giữ để pháo rồng bắn đạn nối tiếp, đạn chạm thành nảy lại, trúng quái nổ pháo hoa. Quái càng to càng trâu, cần nhiều phát đạn; đạn lớn sát thương cao hơn nhưng không hạ quái to trong một phát. Boss Tiên Cá Vàng rất trâu và bơi nhanh, bắn vào đuôi sát thương gấp 3. Cứ bắn 200 viên đạn súng tự giảm 1 độ bền; sửa chữa 1 độ bền = 1 xu. Xu rơi cố định theo loại quái: bé 15, trung 50, lớn 350, lớn nữa 900, boss tiểu 3.000, boss đại 10.000 xu, không nhân theo mức đạn. Đăng ký tài khoản lần đầu và xác thực SMS OTP thành công được tặng 50.000 xu, chỉ 1 lần duy nhất cho mỗi số điện thoại; chưa tạo tài khoản hoặc chưa xác thực OTP thì không chơi được. Xu dùng để chơi và sửa súng trong game. Nạp xu qua SePay: 1.000 VND = 1 xu, nạp tối thiểu 10.000 VND. Chỉ nạp vào chơi giải trí — KHÔNG rút tiền, KHÔNG đổi thưởng, KHÔNG chuyển nhượng. Người chơi từ 18 tuổi.</p>
+<p>Game bắn cá giải trí: chạm hoặc giữ để pháo rồng bắn đạn nối tiếp, đạn chạm thành nảy lại, trúng quái nổ pháo hoa. Quái càng to càng trâu, cần nhiều phát đạn; đạn lớn sát thương cao hơn nhưng không hạ quái to trong một phát. Boss Tiên Cá Vàng rất trâu và bơi nhanh, bắn vào đuôi sát thương gấp 3. Cứ bắn 200 viên đạn súng tự giảm 1 độ bền; sửa chữa 1 độ bền = 1 xu. Xu rơi cố định theo loại quái: bé 10, trung 30, lớn 200, lớn nữa 500, boss tiểu 3.000, boss đại 10.000 xu, không nhân theo mức đạn, không nhân theo số viên trúng. Mỗi con quái/boss chết chỉ tính thưởng đúng 1 lần cho người bắn viên kết liễu; bắn tiếp vào quái/boss đã chết không cộng thêm xu. Đăng ký tài khoản lần đầu và xác thực SMS OTP thành công được tặng 50.000 xu, chỉ 1 lần duy nhất cho mỗi số điện thoại; chưa tạo tài khoản hoặc chưa xác thực OTP thì không chơi được. Xu dùng để chơi và sửa súng trong game. Nạp xu qua SePay: 1.000 VND = 1 xu, nạp tối thiểu 10.000 VND. Chỉ nạp vào chơi giải trí — KHÔNG rút tiền, KHÔNG đổi thưởng, KHÔNG chuyển nhượng. Người chơi từ 18 tuổi.</p>
 <div class="dl"><a href="https://gia.hialo.vn/tai-app/Ban-Ca-Cat-Ba.apk">⬇ Tải APK Android</a><a href="https://banca.hialo.vn">▶ Chơi trên web (iOS)</a></div>
 <p><a href="#gioi-thieu">Giới thiệu</a> · <a href="#dieu-khoan">Điều khoản</a> · <a href="#bao-mat">Chính sách bảo mật</a> · <a href="#nguyen-tac">Nguyên tắc người dùng</a> · <a href="#lien-he">Liên hệ</a></p>
 <h2 id="gioi-thieu">Giới thiệu</h2><p>Bắn Cá Cát Bà là trò chơi giải trí vẽ tay bằng canvas, lấy cảm hứng biển Cát Bà, Hải Phòng.</p>
@@ -69,7 +69,8 @@ let dur={};try{dur=JSON.parse(localStorage.bccb_dur||'{}')}catch(e){}BETS.forEac
 let stage=+(localStorage.bccb_stage||1),round=+(localStorage.bccb_round||1),roundLeft=30,phase='play',bossSpawned=false,shotsSinceWear=+(localStorage.bccb_shots||0);
 function wearGun(why){const bet=BETS[bi];shotsSinceWear=0;playSecs=0;if(dur[bet]>0){dur[bet]--;texts.push({x:W/2,y:H*.68,t:'🔧 '+why+': độ bền '+dur[bet]+'/'+bet,l:1.6,c:'#ffcc80'})}save();syncServer()}
 let coinDrops=[],seats=[],mySeat=-1,ws=null,onlineFish=null,serverBoss=null,remoteShots=[];
-const DROP=[15,15,50,50,50,350,350,900,900,900]; // xu rơi CỐ ĐỊNH: bé 15, trung 50, lớn 350, lớn nữa 900 - KHÔNG nhân theo mức đạn
+const deadFishIds=new Set(),pendingKills={},rewardedBossIds=new Set(); // quái/boss đã chết: đạn bắn tiếp vào xác không tính sát thương, không cộng xu
+const DROP=[10,10,30,30,30,200,200,500,500,500]; // xu rơi CỐ ĐỊNH luật gốc: bé 10, trung 30, lớn 200, lớn nữa 500, boss tiểu 3.000, boss đại 10.000 - KHÔNG nhân theo mức đạn/số viên trúng, mỗi con chết thưởng đúng 1 lần
 function dropOf(t,bet){return DROP[t]}
 function save(){localStorage.bccb_coins=coins;localStorage.bccb_lv=lv;localStorage.bccb_bi=bi;localStorage.bccb_caught=caught;
  localStorage.bccb_dur=JSON.stringify(dur);localStorage.bccb_stage=stage;localStorage.bccb_round=round;localStorage.bccb_shots=shotsSinceWear;
@@ -84,16 +85,16 @@ $('plus').onclick=()=>{if(!authOk)return showLogin();const nx=Math.min(BETS.leng
  bi=nx;save()};$('minus').onclick=()=>{bi=Math.max(0,bi-1);save()};
 let AC;function beep(f,d,t='square',v=.05){try{AC=AC||new(window.AudioContext||webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 const TYPES=[
- {n:'Cá nhỏ',e:'🐟',s:26,sp:1.9,mult:15,hp:26},
- {n:'Cá nhiệt đới',e:'🐠',s:32,sp:1.7,mult:15,hp:34},
- {n:'Cá ngựa',e:'🦄',s:34,sp:1.1,mult:50,hp:85},
- {n:'Sứa',e:'🪼',s:40,sp:1.0,mult:50,hp:110},
- {n:'Bạch tuộc',e:'🐙',s:46,sp:1.1,mult:50,hp:145},
- {n:'Cua',e:'🦀',s:44,sp:1.3,mult:350,hp:595},
- {n:'Rùa',e:'🐢',s:54,sp:.9,mult:350,hp:680},
- {n:'Cá mập',e:'🦈',s:74,sp:1.6,mult:900,hp:1445},
- {n:'Cá voi',e:'🐳',s:88,sp:.85,mult:900,hp:1700},
- {n:'Cá vàng lớn',e:'🐡',s:60,sp:1.0,mult:900,hp:2040},
+ {n:'Cá nhỏ',e:'🐟',s:26,sp:1.9,mult:10,hp:26},
+ {n:'Cá nhiệt đới',e:'🐠',s:32,sp:1.7,mult:10,hp:34},
+ {n:'Cá ngựa',e:'🦄',s:34,sp:1.1,mult:30,hp:85},
+ {n:'Sứa',e:'🪼',s:40,sp:1.0,mult:30,hp:110},
+ {n:'Bạch tuộc',e:'🐙',s:46,sp:1.1,mult:30,hp:145},
+ {n:'Cua',e:'🦀',s:44,sp:1.3,mult:200,hp:595},
+ {n:'Rùa',e:'🐢',s:54,sp:.9,mult:200,hp:680},
+ {n:'Cá mập',e:'🦈',s:74,sp:1.6,mult:500,hp:1445},
+ {n:'Cá voi',e:'🐳',s:88,sp:.85,mult:500,hp:1700},
+ {n:'Cá vàng lớn',e:'🐡',s:60,sp:1.0,mult:500,hp:2040},
 ];
 const BOSS_HP=500000,BOSS_BIG_HP=3000000; // boss tiểu 500.000 máu, boss đại 3.000.000 máu
 function dmgOf(bet){return bet*2} // sát thương = mức đạn x2: 10->20, 50->100, 100->200, 150->300, 500->1.000, 1.000->2.000, 5.000->10.000
@@ -123,26 +124,30 @@ function ptr(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W
 cv.addEventListener('pointerdown',e=>{const p=ptr(e);firing=true;fireX=p.x;fireY=p.y;shoot(p.x,p.y);lastShot=frame});
 cv.addEventListener('pointermove',e=>{if(!firing)return;const p=ptr(e);fireX=p.x;fireY=p.y;const c=cannonPos();aimAngle=Math.atan2(p.y-c.y,p.x-c.x)});
 addEventListener('pointerup',()=>firing=false);cv.addEventListener('pointerleave',()=>firing=false);
-function killFish(f,b){const ti=TYPES.indexOf(f.t);const win=dropOf(ti,b.bet);caught++;
+function rewardFish(f,win){const ti=TYPES.indexOf(f.t);caught++;
  spawnCoinDrop(f.x,f.y,win,ti>=7?14:ti>=5?9:5);
- if(ws&&ws.readyState===1&&f.sid)ws.send(JSON.stringify({type:'kill',fishId:f.sid}));
  texts.push({x:f.x,y:f.y-20,t:'🪙 +'+win.toLocaleString('vi'),l:1.2,c:'#ffe082'});
  firework(f.x,f.y,f.t.hp>=700);beep(1200,.18,'sine',.06);if(f.t.hp>=1700)shake=Math.max(shake,7);
  if(caught%30===0){lv++;texts.push({x:W/2,y:H/2,t:'⭐ LÊN CẤP '+lv,l:1.6,c:'#80deea'})}}
+function killFish(f,b){if(f.dead)return;f.dead=true; // viên kết liễu là viên tính thưởng DUY NHẤT, xác quái không nhận thêm sát thương/xu
+ if(f.sid){deadFishIds.add(f.sid);if(deadFishIds.size>600){let n=0;for(const id of deadFishIds){deadFishIds.delete(id);if(++n>=200)break}}}
+ if(ws&&ws.readyState===1&&f.sid){pendingKills[f.sid]={x:f.x,y:f.y,t:f.t}; // bàn online: chờ máy chủ xác nhận người kết liễu đầu tiên, thưởng trả đúng 1 lần
+  ws.send(JSON.stringify({type:'kill',fishId:f.sid}));return}
+ rewardFish(f,dropOf(TYPES.indexOf(f.t),b.bet))}
 function explode(b){const R=46+bi*10,dmg=dmgOf(b.bet);beep(170,.22,'sawtooth',.06);
  firework(b.x,b.y,false);burst(b.x,b.y,'#b3e5fc',14);
- fishes=fishes.filter(f=>{const d=Math.hypot(f.x-b.x,f.y-b.y);if(d<R+f.t.s/2){
+ fishes=fishes.filter(f=>{if(f.dead)return false;const d=Math.hypot(f.x-b.x,f.y-b.y);if(d<R+f.t.s/2){
    const fall=1-Math.min(.55,Math.max(0,d-(f.t.s/2))/ (R*1.6));f.hp-=dmg*fall;f.flash=7;
    texts.push({x:f.x+(Math.random()-.5)*30,y:f.y-f.t.s/2-8,t:'-'+Math.round(dmg*fall),l:.7,c:'#ffab91',sm:1});
    if(f.hp<=0){killFish(f,b);return false}return true}return true});
- if(boss){const tailX=boss.x-boss.dir*95;
+ if(boss&&!boss.dead){const tailX=boss.x-boss.dir*95;
    const dBody=Math.hypot(boss.x-b.x,boss.y-b.y),dTail=Math.hypot(tailX-b.x,boss.y-b.y);
    if(dTail<R+48||dBody<R+82){const tail=dTail<R+48;const dd=Math.round(dmg*(tail?1.5:1));boss.flash=7;
      firework(b.x,b.y,true);shake=Math.max(shake,tail?8:5);
      texts.push({x:tail?tailX:boss.x,y:boss.y-92,t:(tail?'ĐUÔI -':'-')+dd.toLocaleString('vi'),l:.9,c:tail?'#ffd54a':'#ffab91'});
      if(ws&&ws.readyState===1){ws.send(JSON.stringify({type:'bossHit',dmg:dd,tail:tail?1:0}))}
      else{boss.hp-=dd;
-       if(boss.hp<=0){const win=boss.big?10000:3000;caught++;
+       if(boss.hp<=0&&!boss.dead){boss.dead=true;const win=boss.big?10000:3000;caught++;
          spawnCoinDrop(boss.x,boss.y,win,26);
          winText={t:'🎉 BẮT ĐƯỢC TIÊN CÁ VÀNG!',s:'+'+win.toLocaleString('vi')+' xu',l:3};
          for(let i=0;i<8;i++)firework(Math.random()*W,Math.random()*H*.6,true);
@@ -317,7 +322,7 @@ function connectWS(){try{ws=new WebSocket((location.protocol==='https:'?'wss://'
    $('online').textContent='👥 Bàn '+m.room+' · '+seats.length+'/6 người';
    $('stage').textContent=stage;$('round').textContent=round;$('timer').textContent=(phase==='rest'?'Nghỉ ':'')+roundLeft;
    // quái/boss chung của bàn
-   fishes=onlineFish.map(f=>{const old=fishes.find(o=>o.sid===f.id);
+   fishes=onlineFish.filter(f=>!deadFishIds.has(f.id)).map(f=>{const old=fishes.find(o=>o.sid===f.id);
      return old?Object.assign(old,{x:f.x*W,y:f.y*H,dir:f.dir,dash:f.dash?9:0})
        :{sid:f.id,t:TYPES[f.t],x:f.x*W,y:f.y*H,dir:f.dir,ph:Math.random()*6.28,amp:20,sp:1,hp:TYPES[f.t].hp,maxhp:TYPES[f.t].hp,dash:0,flash:0}});
    if(serverBoss){if(!boss||boss.big!==serverBoss.big)boss={big:serverBoss.big,hp:serverBoss.hp,maxhp:serverBoss.maxhp,flash:0};
@@ -329,7 +334,13 @@ function connectWS(){try{ws=new WebSocket((location.protocol==='https:'?'wss://'
   if(m.type==='shot'&&m.seat!==mySeat){const p=seatPos(m.seat);
    remoteShots.push({x:p.x,y:p.y,tx:m.x*W,ty:m.y*H,t:0,bet:m.bet})}
   if(m.type==='bossEscaped')texts.push({x:W/2,y:H*.3,t:'💨 Hết lượt — boss biến mất!',l:1.6,c:'#ffab91'});
-  if(m.type==='bossKilled'){const win=m.big?10000:3000;
+  if(m.type==='fishKilled'){deadFishIds.add(m.fishId);fishes=fishes.filter(f=>f.sid!==m.fishId);
+   const pk=pendingKills[m.fishId];delete pendingKills[m.fishId];
+   if(m.seat===mySeat&&pk)rewardFish(pk,m.win)} // chỉ người bắn viên kết liễu nhận thưởng, đúng 1 lần
+  if(m.type==='fishClaimDenied'){delete pendingKills[m.fishId]} // người khác đã hạ trước: không cộng xu
+  if(m.type==='bossKilled'){const win=m.win||(m.big?10000:3000);
+   if(m.killId&&rewardedBossIds.has(m.killId)){boss=null;return}if(m.killId)rewardedBossIds.add(m.killId);
+   if(boss)boss.dead=true;
    if(m.seat===mySeat){caught++;spawnCoinDrop(W/2,H*.36,win,26);
      winText={t:'🎉 BẮT ĐƯỢC TIÊN CÁ VÀNG!',s:'+'+win.toLocaleString('vi')+' xu',l:3};
      for(let i=0;i<8;i++)firework(Math.random()*W,Math.random()*H*.6,true);beep(880,.45,'sine',.08);shake=14}
