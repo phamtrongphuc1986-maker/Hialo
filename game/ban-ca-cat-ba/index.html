@@ -7,22 +7,23 @@
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4636053912804445" crossorigin="anonymous"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}body{font-family:system-ui,Arial,sans-serif;background:#04263b;color:#fff;overflow-x:hidden}
-#wrap{max-width:520px;margin:0 auto;position:relative}
-canvas{display:block;width:100%;touch-action:none}
+#wrap{max-width:520px;margin:0 auto;position:relative;height:calc(100dvh - 60px);display:flex;flex-direction:column;background:#000}
+canvas{display:block;width:100%;flex:1;min-height:0;touch-action:none}
 #hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:8px;pointer-events:none;z-index:5}
 .pill{background:rgba(0,40,60,.75);border:2px solid #ffd54a;border-radius:999px;padding:5px 14px;font-weight:800;font-size:18px;color:#ffe082}
-#bar{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:10px;padding:8px;z-index:5}
-.btn{pointer-events:auto;background:linear-gradient(#ffb300,#f57c00);border:2px solid #fff3;border-radius:14px;color:#fff;font-weight:900;font-size:20px;width:52px;height:44px;cursor:pointer}
-#bet{background:rgba(0,40,60,.8);border:2px solid #ffd54a;border-radius:14px;padding:8px 18px;font-weight:900;font-size:20px;color:#ffe082;min-width:130px;text-align:center}
-#bossWarn{position:absolute;top:18%;left:0;right:0;text-align:center;z-index:7;display:none;pointer-events:none}
-#bossWarn div{display:inline-block;background:rgba(183,28,28,.92);border:3px solid #ffd54a;border-radius:16px;padding:14px 22px;font-size:26px;font-weight:900;animation:blink .5s infinite alternate}
+#controls{background:#000;height:126px;flex:none;display:flex;flex-direction:column}
+#bar{flex:1;display:flex;justify-content:center;align-items:center;gap:6px;padding:4px 6px;z-index:5}
+.btn{pointer-events:auto;background:linear-gradient(#ffb300,#f57c00);border:2px solid #fff3;border-radius:12px;color:#fff;font-weight:900;font-size:19px;width:40px;height:42px;flex:none;cursor:pointer}
+#bet{background:rgba(0,40,60,.8);border:2px solid #ffd54a;border-radius:12px;padding:8px 6px;font-weight:900;font-size:16px;color:#ffe082;min-width:92px;text-align:center;flex:none}
+#bossWarn{position:absolute;top:16%;left:9%;right:9%;text-align:center;z-index:7;display:none;pointer-events:none}
+#bossWarn div{display:block;width:100%;background:rgba(183,28,28,.92);border:3px solid #ffd54a;border-radius:16px;padding:10px 12px;font-size:clamp(19px,6vw,26px);line-height:1.25;font-weight:900;animation:blink .5s infinite alternate}
 @keyframes blink{from{transform:scale(1)}to{transform:scale(1.07)}}
 #subhud{position:absolute;top:54px;left:0;right:0;display:flex;justify-content:center;gap:6px;z-index:5;pointer-events:none}
 .spill{background:rgba(0,40,60,.72);border:1.5px solid #80deea;border-radius:999px;padding:3px 11px;font-weight:800;font-size:13px;color:#e0f7fa}
-#durbar{position:absolute;bottom:58px;left:10px;right:10px;z-index:5;background:rgba(0,40,60,.78);border:1.5px solid #ffd54a;border-radius:12px;padding:6px 10px;font-size:13px;font-weight:800}
+#durbar{flex:1;margin:6px 10px 2px;z-index:5;background:rgba(0,40,60,.9);border:1.5px solid #ffd54a;border-radius:12px;padding:5px 10px;font-size:13px;font-weight:800;display:flex;flex-direction:column;justify-content:center}
 #durfill{height:10px;background:#263238;border-radius:99px;overflow:hidden;margin-top:4px}
 #durfill div{height:100%;background:linear-gradient(90deg,#ff5252,#ffd54a,#69f0ae);width:100%}
-.sbtn{pointer-events:auto;background:linear-gradient(#26a69a,#00695c);border:2px solid #fff3;border-radius:12px;color:#fff;font-weight:900;font-size:14px;padding:10px 12px;cursor:pointer}
+.sbtn{pointer-events:auto;background:linear-gradient(#26a69a,#00695c);border:2px solid #fff3;border-radius:12px;color:#fff;font-weight:900;font-size:13px;padding:9px 8px;cursor:pointer;white-space:nowrap}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:80;display:none;align-items:center;justify-content:center;padding:16px}
 #modal .box{background:#fff;color:#123;max-width:420px;width:100%;border-radius:18px;padding:20px;text-align:center;max-height:92vh;overflow:auto}
 #modal input{font-size:20px;padding:10px;width:100%;border:2px solid #90a4ae;border-radius:10px;text-align:center;margin:8px 0}
@@ -39,9 +40,8 @@ footer a{color:#80deea}footer h2{font-size:17px;margin:14px 0 4px;color:#ffe082}
 <div id="hud"><div class="pill">🪙 <span id="coins">0</span></div><div class="pill">⭐ Lv <span id="lv">1</span></div></div>
 <div id="subhud"><span class="spill">🏁 Ải <span id="stage">1</span> · Lượt <span id="round">1</span>/6</span><span class="spill">⏱ <span id="timer">30</span>s</span><span class="spill" id="online">🔌 Đang nối bàn online…</span></div>
 <div id="refillbar" style="position:absolute;top:96px;left:0;right:0;text-align:center;z-index:6;display:none;pointer-events:none"><span class="spill" id="refilltext"></span></div>
-<div id="durbar">🔧 Độ bền súng <span id="durtext"></span> <span id="shotcount" style="color:#b3e5fc"></span><div style="font-size:11px;font-weight:600;color:#cfd8dc">Cứ bắn 200 viên đạn tự giảm 1 độ bền súng</div><div id="durfill"><div id="durpct"></div></div></div>
-<div id="bossWarn"><div>⚠️ BOSS ĐÃ ĐẾN!<br>TIÊN CÁ VÀNG ✨<br><span style="font-size:16px">Máu cực trâu — cả bàn cùng bắn, bắn vào đuôi ×1,5 sát thương!</span></div></div>
-<div id="bar"><button class="btn" id="minus">−</button><div id="bet">Đạn 10 xu</div><button class="btn" id="plus">+</button><button class="sbtn" id="repair">🔧 Sửa</button><button class="sbtn" id="resetGame" style="background:linear-gradient(#78909c,#455a64)">↺ Chơi lại</button><button class="sbtn" id="accountBtn" style="background:linear-gradient(#00897b,#00695c)">👤 Tài khoản</button><button class="sbtn" id="topup" style="background:linear-gradient(#e91e63,#ad1457)">💳 Nạp xu</button></div>
+<div id="bossWarn"><div>⚠️ BOSS ĐÃ ĐẾN!<br>TIÊN CÁ VÀNG ✨<br><span style="font-size:14px">Máu cực trâu — cả bàn cùng bắn, bắn vào đuôi ×1,5 sát thương!</span></div></div>
+<div id="controls"><div id="durbar">🔧 Độ bền súng <span id="durtext"></span> <span id="shotcount" style="color:#b3e5fc"></span><div style="font-size:11px;font-weight:600;color:#cfd8dc">Cứ bắn 200 viên đạn tự giảm 1 độ bền súng</div><div id="durfill"><div id="durpct"></div></div></div><div id="bar"><button class="btn" id="minus">−</button><div id="bet">Đạn 10 xu</div><button class="btn" id="plus">+</button><button class="sbtn" id="repair">🔧 Sửa</button><button class="sbtn" id="resetGame" style="background:linear-gradient(#78909c,#455a64)">↺ Chơi lại</button><button class="sbtn" id="accountBtn" style="background:linear-gradient(#00897b,#00695c)">👤 Tài khoản</button><button class="sbtn" id="topup" style="background:linear-gradient(#e91e63,#ad1457)">💳 Nạp xu</button></div></div>
 <div id="modal"><div class="box" id="modalbox"></div></div>
 </div>
 <footer>
@@ -59,7 +59,7 @@ footer a{color:#80deea}footer h2{font-size:17px;margin:14px 0 4px;color:#ffe082}
 <div id="adbar">Quảng cáo</div>
 <script>
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
-let W,H;function rs(){W=cv.width=Math.min(innerWidth,520);H=cv.height=Math.min((innerHeight-60)*0.92,860)}rs();addEventListener('resize',rs);
+let W,H;function rs(){W=cv.width=cv.clientWidth||Math.min(innerWidth,520);H=cv.height=cv.clientHeight||Math.min((innerHeight-186),860)}rs();addEventListener('resize',rs);requestAnimationFrame(rs);
 const BETS=[10,50,100,150,500,1000,5000];let bi=+(localStorage.bccb_bi||0);
 let coins=+(localStorage.bccb_coins||0),lv=+(localStorage.bccb_lv||1),caught=+(localStorage.bccb_caught||0);
 const $=id=>document.getElementById(id);
