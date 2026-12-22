@@ -39,7 +39,7 @@ footer a{color:#80deea}footer h2{font-size:17px;margin:14px 0 4px;color:#ffe082}
 <canvas id="cv"></canvas>
 <div id="hud"><div class="pill">🪙 <span id="coins">0</span></div><div class="pill">⭐ Lv <span id="lv">1</span></div></div>
 <div id="subhud"><span class="spill">🏁 Ải <span id="stage">1</span> · Lượt <span id="round">1</span>/6</span><span class="spill">⏱ <span id="timer">60</span>s</span><span class="spill" id="online">🔌 Đang nối bàn online…</span></div>
-<div id="durbar">🔧 Độ bền súng <span id="durtext"></span><div id="durfill"><div id="durpct"></div></div></div>
+<div id="durbar">🔧 Độ bền súng <span id="durtext"></span> <span id="shotcount" style="color:#b3e5fc"></span><div style="font-size:11px;font-weight:600;color:#cfd8dc">Bắn 200 viên đạn hoặc chơi 10 phút mới giảm 1 độ bền</div><div id="durfill"><div id="durpct"></div></div></div>
 <div id="bossWarn"><div>⚠️ BOSS ĐÃ ĐẾN!<br>TIÊN CÁ VÀNG ✨<br><span style="font-size:16px">Rất trâu, bơi nhanh — bắn vào đuôi ×3 sát thương!</span></div></div>
 <button id="gift">🎁 Nhận 50.000 xu miễn phí</button>
 <div id="bar"><button class="btn" id="minus">−</button><div id="bet">Đạn 10 xu</div><button class="btn" id="plus">+</button><button class="sbtn" id="repair">🔧 Sửa</button><button class="sbtn" id="topup" style="background:linear-gradient(#e91e63,#ad1457)">💳 Nạp xu</button></div>
@@ -47,7 +47,7 @@ footer a{color:#80deea}footer h2{font-size:17px;margin:14px 0 4px;color:#ffe082}
 </div>
 <footer>
 <h2>Bắn Cá Cát Bà</h2>
-<p>Game bắn cá giải trí: chạm hoặc giữ để pháo rồng bắn đạn nối tiếp, đạn chạm thành nảy lại, trúng quái nổ pháo hoa. Quái càng to càng trâu, cần nhiều phát đạn; đạn lớn sát thương cao hơn nhưng không hạ quái to trong một phát. Boss Tiên Cá Vàng rất trâu và bơi nhanh, bắn vào đuôi sát thương gấp 3. Xu dùng để chơi và sửa súng trong game. Nạp xu qua SePay: 1.000 VND = 1 xu, nạp tối thiểu 10.000 VND. Chỉ nạp vào chơi giải trí — KHÔNG rút tiền, KHÔNG đổi thưởng, KHÔNG chuyển nhượng. Người chơi từ 18 tuổi.</p>
+<p>Game bắn cá giải trí: chạm hoặc giữ để pháo rồng bắn đạn nối tiếp, đạn chạm thành nảy lại, trúng quái nổ pháo hoa. Quái càng to càng trâu, cần nhiều phát đạn; đạn lớn sát thương cao hơn nhưng không hạ quái to trong một phát. Boss Tiên Cá Vàng rất trâu và bơi nhanh, bắn vào đuôi sát thương gấp 3. Súng chỉ giảm 1 độ bền sau mỗi 200 viên đạn bắn ra hoặc 10 phút chơi liên tục, tùy mốc nào tới trước; sửa chữa 1 độ bền = 1 xu. Xu dùng để chơi và sửa súng trong game. Nạp xu qua SePay: 1.000 VND = 1 xu, nạp tối thiểu 10.000 VND. Chỉ nạp vào chơi giải trí — KHÔNG rút tiền, KHÔNG đổi thưởng, KHÔNG chuyển nhượng. Người chơi từ 18 tuổi.</p>
 <div class="dl"><a href="https://gia.hialo.vn/tai-app/Ban-Ca-Cat-Ba.apk">⬇ Tải APK Android</a><a href="https://banca.hialo.vn">▶ Chơi trên web (iOS)</a></div>
 <p><a href="#gioi-thieu">Giới thiệu</a> · <a href="#dieu-khoan">Điều khoản</a> · <a href="#bao-mat">Chính sách bảo mật</a> · <a href="#nguyen-tac">Nguyên tắc người dùng</a> · <a href="#lien-he">Liên hệ</a></p>
 <h2 id="gioi-thieu">Giới thiệu</h2><p>Bắn Cá Cát Bà là trò chơi giải trí vẽ tay bằng canvas, lấy cảm hứng biển Cát Bà, Hải Phòng.</p>
@@ -66,13 +66,14 @@ let coins=+(localStorage.bccb_coins??200000),lv=+(localStorage.bccb_lv||1),caugh
 const $=id=>document.getElementById(id);
 let device=localStorage.bccb_device;if(!device){device='d'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.bccb_device=device}
 let dur={};try{dur=JSON.parse(localStorage.bccb_dur||'{}')}catch(e){}BETS.forEach(b=>{if(dur[b]==null)dur[b]=b});
-let stage=+(localStorage.bccb_stage||1),round=+(localStorage.bccb_round||1),roundLeft=60,playSecs=0;
+let stage=+(localStorage.bccb_stage||1),round=+(localStorage.bccb_round||1),roundLeft=60,playSecs=+(localStorage.bccb_playsecs||0),shotsSinceWear=+(localStorage.bccb_shots||0);
+function wearGun(why){const bet=BETS[bi];shotsSinceWear=0;playSecs=0;if(dur[bet]>0){dur[bet]--;texts.push({x:W/2,y:H*.68,t:'🔧 '+why+': độ bền '+dur[bet]+'/'+bet,l:1.6,c:'#ffcc80'})}save();syncServer()}
 let coinDrops=[],seats=[],mySeat=-1,ws=null,onlineFish=null,serverBoss=null,remoteShots=[];
 const DROP=[10,10,30,30,30,200,200,500,500,500]; // bé 10, trung 30, lớn 200, lớn nữa 500 (ở đạn 10, nhân theo mức đạn)
 function dropOf(t,bet){return DROP[t]*(bet/10)}
 function save(){localStorage.bccb_coins=coins;localStorage.bccb_lv=lv;localStorage.bccb_bi=bi;localStorage.bccb_caught=caught;
- localStorage.bccb_dur=JSON.stringify(dur);localStorage.bccb_stage=stage;localStorage.bccb_round=round;
- const bet=BETS[bi];$('durtext').textContent=dur[bet]+'/'+bet+(dur[bet]<=0?' — HỎNG! Bấm Sửa':'');
+ localStorage.bccb_dur=JSON.stringify(dur);localStorage.bccb_stage=stage;localStorage.bccb_round=round;localStorage.bccb_shots=shotsSinceWear;localStorage.bccb_playsecs=Math.floor(playSecs);
+ const bet=BETS[bi];$('durtext').textContent=dur[bet]+'/'+bet+(dur[bet]<=0?' — HỎNG! Bấm Sửa':'');$('shotcount').textContent='· Đạn đã bắn '+shotsSinceWear+'/200';
  $('durpct').style.width=Math.max(0,dur[bet]/bet*100)+'%';
  $('stage').textContent=stage;$('round').textContent=round;$('timer').textContent=Math.ceil(roundLeft);
  $('coins').textContent=coins.toLocaleString('vi');$('lv').textContent=lv;$('bet').textContent='Đạn '+BETS[bi].toLocaleString('vi')+' xu';
@@ -108,7 +109,7 @@ function firework(x,y,big){const n=big?90:42;for(let i=0;i<n;i++){const a=Math.r
 function cannonPos(){return{x:W/2,y:H-58}}
 function shoot(x,y){const bet=BETS[bi];
  if(dur[bet]<=0){texts.push({x:W/2,y:H*.62,t:'🔧 Súng hỏng! Bấm Sửa chữa',l:1.2,c:'#ffab91'});firing=false;save();return false}
- if(coins<bet){save();return false}coins-=bet;dur[bet]=Math.max(0,dur[bet]-1);const c=cannonPos();
+ if(coins<bet){save();return false}coins-=bet;shotsSinceWear++;if(shotsSinceWear>=200)wearGun('Bắn đủ 200 viên');const c=cannonPos();
  if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'shot',x:x/W,y:y/H,bet}));
  aimAngle=Math.atan2(y-c.y,x-c.x);const sp=13.5;
  bullets.push({x:c.x+Math.cos(aimAngle)*46,y:c.y+Math.sin(aimAngle)*46,vx:Math.cos(aimAngle)*sp,vy:Math.sin(aimAngle)*sp,bet,life:170,trail:[]});
@@ -262,7 +263,7 @@ function drawSeats(){seats.forEach(s=>{if(s.seat===mySeat)return;const p=seatPos
 function loop(){frame++;
  if(!ws||ws.readyState!==1){roundLeft-=1/60;if(roundLeft<=0){round++;if(round>6){round=1;stage++}roundLeft=60;boss=null;bossTimer=2;save()}
   $('timer').textContent=Math.ceil(roundLeft)}
- playSecs+=1/60;if(playSecs>=900){playSecs=0;if(coins>=1){coins-=1;texts.push({x:W/2,y:90,t:'⏱ 15 phút chơi: -1 xu hao mòn',l:1.6,c:'#ffab91'});save()}}ctx.save();if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.88}
+ playSecs+=1/60;if(playSecs>=600)wearGun('Chơi đủ 10 phút');else if(frame%60===0)localStorage.bccb_playsecs=Math.floor(playSecs);ctx.save();if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.88}
  bg();
  if(firing&&frame-lastShot>=9){if(shoot(fireX,fireY))lastShot=frame;else firing=false}
  if((!ws||ws.readyState!==1)&&Math.random()<.04&&fishes.length<24)spawnFish();
