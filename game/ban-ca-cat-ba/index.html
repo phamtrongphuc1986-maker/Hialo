@@ -42,7 +42,7 @@ footer a{color:#80deea}footer h2{font-size:17px;margin:14px 0 4px;color:#ffe082}
 <div id="durbar">🔧 Độ bền súng <span id="durtext"></span> <span id="shotcount" style="color:#b3e5fc"></span><div style="font-size:11px;font-weight:600;color:#cfd8dc">Cứ bắn 200 viên đạn tự giảm 1 độ bền súng</div><div id="durfill"><div id="durpct"></div></div></div>
 <div id="bossWarn"><div>⚠️ BOSS ĐÃ ĐẾN!<br>TIÊN CÁ VÀNG ✨<br><span style="font-size:16px">Máu cực trâu — cả bàn cùng bắn, bắn vào đuôi ×1,5 sát thương!</span></div></div>
 <button id="gift">🎁 Nhận 50.000 xu miễn phí</button>
-<div id="bar"><button class="btn" id="minus">−</button><div id="bet">Đạn 10 xu</div><button class="btn" id="plus">+</button><button class="sbtn" id="repair">🔧 Sửa</button><button class="sbtn" id="resetGame" style="background:linear-gradient(#78909c,#455a64)">↺ Chơi lại</button><button class="sbtn" id="topup" style="background:linear-gradient(#e91e63,#ad1457)">💳 Nạp xu</button></div>
+<div id="bar"><button class="btn" id="minus">−</button><div id="bet">Đạn 10 xu</div><button class="btn" id="plus">+</button><button class="sbtn" id="repair">🔧 Sửa</button><button class="sbtn" id="resetGame" style="background:linear-gradient(#78909c,#455a64)">↺ Chơi lại</button><button class="sbtn" id="accountBtn" style="background:linear-gradient(#00897b,#00695c)">👤 Tài khoản</button><button class="sbtn" id="topup" style="background:linear-gradient(#e91e63,#ad1457)">💳 Nạp xu</button></div>
 <div id="modal"><div class="box" id="modalbox"></div></div>
 </div>
 <footer>
@@ -52,7 +52,7 @@ footer a{color:#80deea}footer h2{font-size:17px;margin:14px 0 4px;color:#ffe082}
 <p><a href="#gioi-thieu">Giới thiệu</a> · <a href="#dieu-khoan">Điều khoản</a> · <a href="#bao-mat">Chính sách bảo mật</a> · <a href="#nguyen-tac">Nguyên tắc người dùng</a> · <a href="#lien-he">Liên hệ</a></p>
 <h2 id="gioi-thieu">Giới thiệu</h2><p>Bắn Cá Cát Bà là trò chơi giải trí vẽ tay bằng canvas, lấy cảm hứng biển Cát Bà, Hải Phòng.</p>
 <h2 id="dieu-khoan">Điều khoản</h2><p>Quy định nạp: 1.000 VND = 1 xu, nạp tối thiểu 10.000 VND qua SePay. Xu chỉ dùng chơi và sửa chữa vũ khí trong game; không rút tiền, không đổi thưởng, không chuyển nhượng, không hoàn tiền xu đã nạp. Người chơi từ đủ 18 tuổi. Cấu trúc chơi: mỗi lượt 30 giây, nghỉ 5 giây giữa các lượt, 1 ải gồm 6 lượt. Giây thứ 20 của mỗi lượt xuất hiện duy nhất 1 boss: 5 lượt đầu boss tiểu 500.000 máu, lượt cuối boss đại 3.000.000 máu. Hết lượt là hết quái và boss. Bàn online gồm 6 người chơi, thiếu người có máy (bot) lấp chỗ ghi rõ là Máy.</p>
-<h2 id="bao-mat">Chính sách bảo mật</h2><p>Game lưu mã thiết bị ngẫu nhiên, xu, độ bền súng và cấp độ trên máy chủ để nạp xu không bị mất; không thu thập họ tên, số điện thoại hay vị trí. Trang có thể hiển thị quảng cáo Google AdSense.</p>
+<h2 id="bao-mat">Chính sách bảo mật</h2><p>Game lưu tài khoản (tên đăng nhập, mật khẩu đã băm, số điện thoại xác thực OTP, tên hiển thị), xu, độ bền súng và cấp độ trên máy chủ để nạp xu không bị mất; không thu thập vị trí. Trang có thể hiển thị quảng cáo Google AdSense.</p>
 <h2 id="nguyen-tac">Nguyên tắc người dùng</h2><p>Chơi vui, lành mạnh; không gian lận, không can thiệp mã nguồn gây hại cho người khác.</p>
 <h2 id="lien-he">Liên hệ</h2><p>Email: hotro@hialo.vn</p>
 <p><a href="privacy.html">Chính sách bảo mật</a> · <a href="terms.html">Điều khoản sử dụng</a> · <a href="xoa-du-lieu.html">Xóa dữ liệu</a></p>
@@ -64,6 +64,7 @@ let W,H;function rs(){W=cv.width=Math.min(innerWidth,520);H=cv.height=Math.min((
 const BETS=[10,50,100,150,500,1000,5000];let bi=+(localStorage.bccb_bi||0);
 let coins=+(localStorage.bccb_coins??200000),lv=+(localStorage.bccb_lv||1),caught=+(localStorage.bccb_caught||0);
 const $=id=>document.getElementById(id);
+let authToken=localStorage.bccb_token||'',displayName=localStorage.bccb_display||'',usernameAcc=localStorage.bccb_user||'';
 let device=localStorage.bccb_device;if(!device){device='d'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.bccb_device=device}
 let dur={};try{dur=JSON.parse(localStorage.bccb_dur||'{}')}catch(e){}BETS.forEach(b=>{if(dur[b]==null)dur[b]=b});
 let stage=+(localStorage.bccb_stage||1),round=+(localStorage.bccb_round||1),roundLeft=30,phase='play',bossSpawned=false,shotsSinceWear=+(localStorage.bccb_shots||0);
@@ -212,7 +213,7 @@ $('repair').onclick=()=>{const bet=BETS[bi],missing=bet-dur[bet],cost=missing; /
 function applyReset(){coins=50000;lv=1;caught=0;bi=0;stage=1;round=1;shotsSinceWear=0;BETS.forEach(b=>dur[b]=b);coinDrops=[];save()}
 $('resetGame').onclick=()=>{showModal('<h3>↺ Chơi lại từ đầu?</h3><p>Toàn bộ xu sẽ bị trừ sạch, chỉ giữ lại <b>50.000 xu</b>, về <b>Lv1</b>, độ bền súng đầy. Không khôi phục được.</p><br><button class="sbtn" id="resetStep1" style="background:linear-gradient(#e53935,#b71c1c)">Tôi hiểu, tiếp tục</button> <button class="sbtn" style="background:#78909c" onclick="hideModal()">Hủy</button>');
  $('resetStep1').onclick=()=>{showModal('<h3>⚠️ Xác nhận lần 2</h3><p>Chắc chắn chơi lại từ đầu với <b>50.000 xu · Lv1</b>?</p><br><button class="sbtn" id="resetStep2" style="background:linear-gradient(#e53935,#b71c1c)">Chắc chắn, chơi lại</button> <button class="sbtn" style="background:#78909c" onclick="hideModal()">Hủy</button>');
-  $('resetStep2').onclick=async()=>{try{await fetch('/api/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device})})}catch(e){}
+  $('resetStep2').onclick=async()=>{try{await fetch('/api/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device,token:authToken})})}catch(e){}
    applyReset();hideModal();texts.push({x:W/2,y:H*.35,t:'↺ Đã chơi lại: 50.000 xu · Lv1',l:2.5,c:'#ffe082'});burst(W/2,H/2,'#ffd54a',50)}}};
 $('topup').onclick=()=>{showModal('<h3>💳 Nạp xu SePay</h3><p><b>1.000 VND = 1 xu</b> · Nạp tối thiểu <b>10.000 VND</b> (10 xu)<br>Xu chỉ dùng chơi/sửa súng trong game.<br><b>Không rút tiền, không đổi thưởng.</b> Người chơi 18+.</p>'+
  '<input id="amt" type="number" min="10000" step="1000" value="50000"><div id="qrbox"></div>'+
@@ -220,7 +221,7 @@ $('topup').onclick=()=>{showModal('<h3>💳 Nạp xu SePay</h3><p><b>1.000 VND =
  $('doOrder').onclick=async()=>{const amount=+$('amt').value;
   if(amount<10000){$('qrbox').innerHTML='<p style="color:#c62828;font-weight:800">Nạp tối thiểu 10.000 VND</p>';return}
   $('qrbox').innerHTML='Đang tạo mã…';
-  try{const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device,amount})});
+  try{const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device,amount,token:authToken})});
    const d=await r.json();if(!d.ok){$('qrbox').innerHTML='<p style="color:#c62828">'+d.msg+'</p>';return}
    $('qrbox').innerHTML='<p>Quét QR chuyển <b>'+amount.toLocaleString('vi')+' VND</b> = <b>'+d.xu+' xu</b><br>Nội dung chuyển khoản giữ nguyên mã <b>'+d.code+'</b></p><img src="'+d.qr+'"><p id="ordst">⏳ Đang chờ thanh toán…</p>';
    const iv=setInterval(async()=>{try{const s=await(await fetch('/api/order-status?code='+d.code)).json();
@@ -229,13 +230,81 @@ $('topup').onclick=()=>{showModal('<h3>💳 Nạp xu SePay</h3><p><b>1.000 VND =
    setTimeout(()=>clearInterval(iv),600000);
   }catch(e){$('qrbox').innerHTML='<p style="color:#c62828">Lỗi kết nối máy chủ nạp, thử lại sau.</p>'}}};
 async function syncServer(){try{const r=await fetch('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},
- body:JSON.stringify({device,coins:Math.floor(coins),dur,lv})});const d=await r.json();
- if(d.ok&&d.forceReset){applyReset();try{await fetch('/api/reset-ack',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device})})}catch(e){}}else if(d.ok&&d.coins>coins){coins=d.coins;save()}}catch(e){}}
+ body:JSON.stringify({device,token:authToken,coins:Math.floor(coins),dur,lv})});const d=await r.json();
+ if(d.ok&&d.forceReset){applyReset();try{await fetch('/api/reset-ack',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device,token:authToken})})}catch(e){}}else if(d.ok&&d.coins>coins){coins=d.coins;save()}}catch(e){}}
 syncServer();setInterval(syncServer,20000);
+
+// ===== Tài khoản: đăng ký OTP SMS / đăng nhập / quên mật khẩu =====
+const inp='style="width:92%;padding:11px;margin:5px 0;border-radius:10px;border:2px solid #4fc3f7;font-size:16px"';
+async function apiAuth(path,data){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return r.json()}
+function applyAccount(d){authToken=d.token;usernameAcc=d.username;displayName=d.display;
+ localStorage.bccb_token=authToken;localStorage.bccb_user=usernameAcc;localStorage.bccb_display=displayName;
+ if(typeof d.coins==='number')coins=d.coins;if(d.lv)lv=d.lv;if(d.dur)dur=d.dur;save();hideModal();
+ if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'join',name:displayName.slice(0,12),bet:BETS[bi]}))}
+function showLogin(msg){showModal('<h3>🎣 Bắn Cá Cát Bà</h3><p>'+(msg||'Đăng nhập để chơi, xu và cấp độ gắn theo tài khoản.')+'</p>'+
+ '<input id="au_user" placeholder="Tên đăng nhập" autocomplete="username" '+inp+'>'+
+ '<input id="au_pass" type="password" placeholder="Mật khẩu" autocomplete="current-password" '+inp+'>'+
+ '<p id="au_err" style="color:#c62828;font-weight:700"></p>'+
+ '<button class="sbtn" id="au_login" style="width:92%">Đăng nhập</button><br><br>'+
+ '<button class="sbtn" id="au_goReg" style="background:linear-gradient(#fb8c00,#ef6c00);width:92%">Tạo tài khoản mới</button><br><br>'+
+ '<button class="sbtn" id="au_goForgot" style="background:#78909c;width:92%">Quên mật khẩu</button>');
+ $('au_login').onclick=async()=>{const d=await apiAuth('/api/auth/login',{username:$('au_user').value.trim(),password:$('au_pass').value});
+  if(d.ok)applyAccount(d);else if(d.needOtp)showOtp($('au_user').value.trim());else $('au_err').textContent=d.msg||'Đăng nhập thất bại'};
+ $('au_goReg').onclick=()=>showRegister();$('au_goForgot').onclick=()=>showForgot()}
+function showRegister(){showModal('<h3>📝 Tạo tài khoản</h3>'+
+ '<input id="au_user" placeholder="Tên đăng nhập (chữ không dấu, 3–24 ký tự)" '+inp+'>'+
+ '<input id="au_display" placeholder="Tên hiển thị trong game (tối đa 12 ký tự, viết có dấu được)" maxlength="12" '+inp+'>'+
+ '<input id="au_phone" placeholder="Số điện thoại (vd 0979432768)" inputmode="tel" '+inp+'>'+
+ '<input id="au_pass" type="password" placeholder="Mật khẩu (tối thiểu 6 ký tự)" '+inp+'>'+
+ '<p style="font-size:13px">Mã OTP 6 số sẽ gửi tới số điện thoại để xác thực. 1 số điện thoại chỉ đăng ký 1 tài khoản.</p>'+
+ '<p id="au_err" style="color:#c62828;font-weight:700"></p>'+
+ '<button class="sbtn" id="au_reg" style="width:92%">Đăng ký, gửi mã OTP</button><br><br>'+
+ '<button class="sbtn" style="background:#78909c;width:92%" onclick="showLogin()">Đã có tài khoản</button>');
+ $('au_reg').onclick=async()=>{const u=$('au_user').value.trim();
+  const d=await apiAuth('/api/auth/register',{username:u,display:$('au_display').value.trim()||u.slice(0,12),
+   phone:$('au_phone').value.trim(),password:$('au_pass').value,device});
+  if(d.ok)showOtp(u,d);else $('au_err').textContent=d.msg||'Đăng ký thất bại'}}
+function showOtp(u,info){showModal('<h3>📱 Xác thực số điện thoại</h3>'+
+ '<p>'+((info&&info.msg)||'Nhập mã OTP 6 số đã gửi tới số điện thoại của bạn.')+'<br>Mã có hiệu lực 5 phút.</p>'+
+ '<input id="au_otp" placeholder="Mã OTP 6 số" inputmode="numeric" maxlength="6" '+inp+'>'+
+ (info&&info.moCode?'<p style="font-size:13px">Chưa nhận được mã? Gửi SMS nội dung <b>'+info.moCode+'</b> tới số <b>'+info.gate+'</b> bằng chính số đã đăng ký, rồi bấm nút kiểm tra bên dưới.</p>':'')+
+ '<p id="au_err" style="color:#c62828;font-weight:700"></p>'+
+ '<button class="sbtn" id="au_verify" style="width:92%">Xác thực OTP</button><br><br>'+
+ '<button class="sbtn" id="au_checkMo" style="background:linear-gradient(#00897b,#00695c);width:92%">Tôi đã gửi SMS, kiểm tra kích hoạt</button><br><br>'+
+ '<button class="sbtn" id="au_resend" style="background:#78909c;width:92%">Gửi lại mã OTP</button>');
+ $('au_verify').onclick=async()=>{const d=await apiAuth('/api/auth/verify-otp',{username:u,code:$('au_otp').value.trim()});
+  if(d.ok)applyAccount(d);else $('au_err').textContent=d.msg||'Mã không đúng'};
+ $('au_checkMo').onclick=async()=>{const d=await apiAuth('/api/auth/status',{username:u});
+  if(d.ok&&d.active)applyAccount(d);else $('au_err').textContent='Chưa thấy SMS kích hoạt, chờ vài giây rồi bấm lại.'};
+ $('au_resend').onclick=async()=>{const d=await apiAuth('/api/auth/resend-otp',{username:u});
+  if(d.ok)showOtp(u,d);else $('au_err').textContent=d.msg||'Chưa gửi lại được'}}
+function showForgot(){showModal('<h3>🔑 Quên mật khẩu</h3>'+
+ '<input id="au_user" placeholder="Tên đăng nhập" '+inp+'>'+
+ '<input id="au_phone" placeholder="Số điện thoại đã đăng ký" inputmode="tel" '+inp+'>'+
+ '<p id="au_err" style="color:#c62828;font-weight:700"></p>'+
+ '<button class="sbtn" id="au_forgot" style="width:92%">Gửi mã OTP</button><br><br>'+
+ '<button class="sbtn" style="background:#78909c;width:92%" onclick="showLogin()">Quay lại đăng nhập</button>');
+ $('au_forgot').onclick=async()=>{const u=$('au_user').value.trim();
+  const d=await apiAuth('/api/auth/forgot',{username:u,phone:$('au_phone').value.trim()});
+  if(!d.ok){$('au_err').textContent=d.msg||'Không gửi được mã';return}
+  showModal('<h3>🔑 Đặt mật khẩu mới</h3><p>'+d.msg+'</p>'+
+   '<input id="au_otp" placeholder="Mã OTP 6 số" inputmode="numeric" maxlength="6" '+inp+'>'+
+   '<input id="au_pass" type="password" placeholder="Mật khẩu mới (tối thiểu 6 ký tự)" '+inp+'>'+
+   '<p id="au_err" style="color:#c62828;font-weight:700"></p>'+
+   '<button class="sbtn" id="au_reset" style="width:92%">Đặt lại mật khẩu</button>');
+  $('au_reset').onclick=async()=>{const d2=await apiAuth('/api/auth/reset-password',{username:u,code:$('au_otp').value.trim(),password:$('au_pass').value});
+   if(d2.ok)showLogin('Đã đặt lại mật khẩu, đăng nhập bằng mật khẩu mới nhé.');else $('au_err').textContent=d2.msg||'Không đặt lại được'}}}
+$('accountBtn').onclick=()=>{if(authToken){showModal('<h3>👤 '+displayName+'</h3><p>Tên đăng nhập: <b>'+usernameAcc+'</b><br>Xu: '+Math.floor(coins).toLocaleString('vi')+' · Lv'+lv+'</p><br><button class="sbtn" id="au_logout" style="background:linear-gradient(#e53935,#b71c1c)">Đăng xuất</button> <button class="sbtn" style="background:#78909c" onclick="hideModal()">Đóng</button>');
+  $('au_logout').onclick=()=>{authToken='';localStorage.removeItem('bccb_token');showLogin('Đã đăng xuất.')}}else showLogin()};
+if(!authToken)setTimeout(()=>showLogin(),600);
+else apiAuth('/api/auth/me',{token:authToken}).then(d=>{if(d.ok){displayName=d.display;usernameAcc=d.username;
+ localStorage.bccb_display=displayName;localStorage.bccb_user=usernameAcc;
+ if(d.coins>coins)coins=d.coins;lv=Math.max(lv,d.lv||1);save()}else{authToken='';localStorage.removeItem('bccb_token');showLogin('Phiên đăng nhập hết hạn, đăng nhập lại nhé.')}}).catch(()=>{});
+
 // ===== Bàn online 6 người =====
 function seatPos(seat){const pos=[[.5,.93],[.14,.93],[.86,.93],[.07,.55],[.93,.55],[.5,.07]];const p=pos[seat%6];return{x:p[0]*W,y:p[1]*H}}
 function connectWS(){try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws')}catch(e){return}
- ws.onopen=()=>{ws.send(JSON.stringify({type:'join',name:'Phúc • Lv'+lv,bet:BETS[bi]}))};
+ ws.onopen=()=>{ws.send(JSON.stringify({type:'join',name:(displayName||'Người chơi').slice(0,12),bet:BETS[bi]}))};
  ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
   if(m.type==='joined'){mySeat=m.seat;$('online').textContent='👥 Bàn '+m.room+' · Ghế '+(m.seat+1)+'/6'}
   if(m.type==='state'){seats=m.seats;stage=m.stage;round=m.round;roundLeft=m.left;
