@@ -38,6 +38,7 @@ footer a{color:#80deea}footer h2{font-size:17px;margin:14px 0 4px;color:#ffe082}
 <canvas id="cv"></canvas>
 <div id="hud"><div class="pill">🪙 <span id="coins">0</span></div><div class="pill">⭐ Lv <span id="lv">1</span></div></div>
 <div id="subhud"><span class="spill">🏁 Ải <span id="stage">1</span> · Lượt <span id="round">1</span>/6</span><span class="spill">⏱ <span id="timer">30</span>s</span><span class="spill" id="online">🔌 Đang nối bàn online…</span></div>
+<div id="refillbar" style="position:absolute;top:96px;left:0;right:0;text-align:center;z-index:6;display:none;pointer-events:none"><span class="spill" id="refilltext"></span></div>
 <div id="durbar">🔧 Độ bền súng <span id="durtext"></span> <span id="shotcount" style="color:#b3e5fc"></span><div style="font-size:11px;font-weight:600;color:#cfd8dc">Cứ bắn 200 viên đạn tự giảm 1 độ bền súng</div><div id="durfill"><div id="durpct"></div></div></div>
 <div id="bossWarn"><div>⚠️ BOSS ĐÃ ĐẾN!<br>TIÊN CÁ VÀNG ✨<br><span style="font-size:16px">Máu cực trâu — cả bàn cùng bắn, bắn vào đuôi ×1,5 sát thương!</span></div></div>
 <div id="bar"><button class="btn" id="minus">−</button><div id="bet">Đạn 10 xu</div><button class="btn" id="plus">+</button><button class="sbtn" id="repair">🔧 Sửa</button><button class="sbtn" id="resetGame" style="background:linear-gradient(#78909c,#455a64)">↺ Chơi lại</button><button class="sbtn" id="accountBtn" style="background:linear-gradient(#00897b,#00695c)">👤 Tài khoản</button><button class="sbtn" id="topup" style="background:linear-gradient(#e91e63,#ad1457)">💳 Nạp xu</button></div>
@@ -63,7 +64,7 @@ const BETS=[10,50,100,150,500,1000,5000];let bi=+(localStorage.bccb_bi||0);
 let coins=+(localStorage.bccb_coins||0),lv=+(localStorage.bccb_lv||1),caught=+(localStorage.bccb_caught||0);
 const $=id=>document.getElementById(id);
 let authToken=localStorage.bccb_token||'',displayName=localStorage.bccb_display||'',usernameAcc=localStorage.bccb_user||'';
-let authOk=false,pendingToken='',pendingUser=''; // chưa xác thực tài khoản đã kích hoạt OTP thì khóa toàn bộ game
+let authOk=false,pendingToken='',pendingUser='',isAdmin=false; // isAdmin chỉ chính tài khoản admin biết, người chơi khác không thấy // chưa xác thực tài khoản đã kích hoạt OTP thì khóa toàn bộ game
 let device=localStorage.bccb_device;if(!device){device='d'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.bccb_device=device}
 let dur={};try{dur=JSON.parse(localStorage.bccb_dur||'{}')}catch(e){}BETS.forEach(b=>{if(dur[b]==null)dur[b]=b});
 let stage=+(localStorage.bccb_stage||1),round=+(localStorage.bccb_round||1),roundLeft=30,phase='play',bossSpawned=false,shotsSinceWear=+(localStorage.bccb_shots||0);
@@ -79,7 +80,7 @@ function save(){localStorage.bccb_coins=coins;localStorage.bccb_lv=lv;localStora
  $('stage').textContent=stage;$('round').textContent=round;$('timer').textContent=Math.ceil(roundLeft);
  $('coins').textContent=coins.toLocaleString('vi');$('lv').textContent=lv;$('bet').textContent='Đạn '+BETS[bi].toLocaleString('vi')+' xu';
 }
-function maxBetIdx(){return lv>=12?6:lv>=6?5:lv>=3?4:2} // đạn 500 mở Lv3, 1.000 mở Lv6, 5.000 mở Lv12 - người mới không cháy xu tặng
+function maxBetIdx(){return isAdmin?6:lv>=12?6:lv>=6?5:lv>=3?4:2} // đạn 500 mở Lv3, 1.000 mở Lv6, 5.000 mở Lv12 - người mới không cháy xu tặng
 $('plus').onclick=()=>{if(!authOk)return showLogin();const nx=Math.min(BETS.length-1,bi+1);
  if(nx>maxBetIdx()){texts.push({x:W/2,y:H*.55,t:'🔒 Đạn '+BETS[nx].toLocaleString('vi')+' xu mở ở Lv'+(nx===4?3:nx===5?6:12),l:1.8,c:'#ffcc80'});return}
  bi=nx;save()};$('minus').onclick=()=>{bi=Math.max(0,bi-1);save()};
@@ -298,7 +299,7 @@ $('repair').onclick=()=>{if(!authOk)return showLogin();const bet=BETS[bi],missin
  const dr=$('doRepair');if(dr)dr.onclick=()=>{coins-=cost;dur[bet]=bet;save();syncServer();hideModal();burst(W/2,H-160,'#69f0ae',36);beep(990,.2,'sine',.06)};
  const gt=$('goTopup');if(gt)gt.onclick=()=>$('topup').click()};
 function applyReset(){coins=0;lv=1;caught=0;bi=0;stage=1;round=1;shotsSinceWear=0;BETS.forEach(b=>dur[b]=b);coinDrops=[];save()}
-$('resetGame').onclick=()=>{if(!authOk)return showLogin();showModal('<h3>↺ Chơi lại từ đầu?</h3><p>Toàn bộ xu sẽ bị trừ sạch về <b>0 xu</b>, về <b>Lv1</b>, độ bền súng đầy. <b>Không nhận lại 50.000 xu tặng</b> (quà chỉ tặng 1 lần khi đăng ký kích hoạt OTP). Không khôi phục được.</p><br><button class="sbtn" id="resetStep1" style="background:linear-gradient(#e53935,#b71c1c)">Tôi hiểu, tiếp tục</button> <button class="sbtn" style="background:#78909c" onclick="hideModal()">Hủy</button>');
+$('resetGame').onclick=()=>{if(!authOk)return showLogin();if(isAdmin){showModal('<h3>↺ Chơi lại</h3><p>Tài khoản này không dùng chức năng chơi lại.</p><br><button class="sbtn" style="background:#78909c" onclick="hideModal()">Đóng</button>');return}showModal('<h3>↺ Chơi lại từ đầu?</h3><p>Toàn bộ xu sẽ bị trừ sạch về <b>0 xu</b>, về <b>Lv1</b>, độ bền súng đầy. <b>Không nhận lại 50.000 xu tặng</b> (quà chỉ tặng 1 lần khi đăng ký kích hoạt OTP). Không khôi phục được.</p><br><button class="sbtn" id="resetStep1" style="background:linear-gradient(#e53935,#b71c1c)">Tôi hiểu, tiếp tục</button> <button class="sbtn" style="background:#78909c" onclick="hideModal()">Hủy</button>');
  $('resetStep1').onclick=()=>{showModal('<h3>⚠️ Xác nhận lần 2</h3><p>Chắc chắn chơi lại từ đầu với <b>0 xu · Lv1</b>?</p><br><button class="sbtn" id="resetStep2" style="background:linear-gradient(#e53935,#b71c1c)">Chắc chắn, chơi lại</button> <button class="sbtn" style="background:#78909c" onclick="hideModal()">Hủy</button>');
   $('resetStep2').onclick=async()=>{try{await fetch('/api/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device,token:authToken})})}catch(e){}
    applyReset();hideModal();texts.push({x:W/2,y:H*.35,t:'↺ Đã chơi lại: 0 xu · Lv1',l:2.5,c:'#ffe082'});burst(W/2,H/2,'#ffd54a',50)}}};
@@ -319,13 +320,17 @@ $('topup').onclick=()=>{if(!authOk)return showLogin();showModal('<h3>💳 Nạp 
 async function syncServer(){if(!authOk)return;try{const r=await fetch('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},
  body:JSON.stringify({token:authToken,coins:Math.floor(coins),dur,lv})});const d=await r.json();
  if(d.ok&&d.coins>coins){coins=d.coins;save()}
+ if(isAdmin&&d.adminRefillIn>0){$('refillbar').style.display='block';
+  $('refilltext').textContent='🪙 Cấp lại đủ 1.000.000 xu sau '+Math.floor(d.adminRefillIn/60)+':'+String(d.adminRefillIn%60).padStart(2,'0')+' — sang màn/bàn khác'}
+ else $('refillbar').style.display='none';
+ if(d.adminRefilled){coins=d.coins;save();texts.push({x:W/2,y:H*.35,t:'🪙 Đã cấp lại 1.000.000 xu — sang màn/bàn khác!',l:3,c:'#ffe082'})}
  if(!d.ok&&r.status===401){authOk=false;showLogin('Phiên đăng nhập hết hạn, đăng nhập lại nhé.')}}catch(e){}}
-syncServer();setInterval(syncServer,20000);
+syncServer();setInterval(syncServer,5000);
 
 // ===== Tài khoản: đăng ký OTP SMS / đăng nhập / quên mật khẩu =====
 const inp='style="width:92%;padding:11px;margin:5px 0;border-radius:10px;border:2px solid #4fc3f7;font-size:16px"';
 async function apiAuth(path,data){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return r.json()}
-function applyAccount(d){authToken=d.token;usernameAcc=d.username;displayName=d.display;authOk=true;pendingToken='';
+function applyAccount(d){authToken=d.token;usernameAcc=d.username;displayName=d.display;authOk=true;pendingToken='';isAdmin=!!d.admin;
  localStorage.bccb_token=authToken;localStorage.bccb_user=usernameAcc;localStorage.bccb_display=displayName;
  if(typeof d.coins==='number')coins=d.coins;if(d.lv)lv=d.lv;if(d.dur)dur=d.dur;
  if(bi>maxBetIdx())bi=maxBetIdx();save();hideModal();
@@ -385,8 +390,14 @@ function showForgot(){showModal('<h3>🔑 Quên mật khẩu</h3>'+
    '<button class="sbtn" id="au_reset" style="width:92%">Đặt lại mật khẩu</button>');
   $('au_reset').onclick=async()=>{const d2=await apiAuth('/api/auth/reset-password',{username:u,code:$('au_otp').value.trim(),password:$('au_pass').value});
    if(d2.ok)showLogin('Đã đặt lại mật khẩu, đăng nhập bằng mật khẩu mới nhé.');else $('au_err').textContent=d2.msg||'Không đặt lại được'}}}
-$('accountBtn').onclick=()=>{if(authOk){showModal('<h3>👤 '+displayName+'</h3><p>Tên đăng nhập: <b>'+usernameAcc+'</b><br>Xu: '+Math.floor(coins).toLocaleString('vi')+' · Lv'+lv+'</p><br><button class="sbtn" id="au_logout" style="background:linear-gradient(#e53935,#b71c1c)">Đăng xuất</button> <button class="sbtn" style="background:#78909c" onclick="hideModal()">Đóng</button>');
-  $('au_logout').onclick=()=>{authToken='';authOk=false;localStorage.removeItem('bccb_token');if(ws)try{ws.close()}catch(e){}coins=0;save();showLogin('Đã đăng xuất.')}}else showLogin()};
+function escHtml(x){return String(x||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('accountBtn').onclick=async()=>{if(!authOk)return showLogin();
+ let extra='';
+ if(isAdmin){try{const d=await apiAuth('/api/admin/online',{token:authToken});
+  if(d.ok)extra='<hr><p><b>👥 Người chơi đang online: '+d.total+'</b></p>'+(d.players.length?'<p style="text-align:left">'+d.players.map(x=>'• '+escHtml(x.display)+' — Bàn '+x.room+' · Ghế '+x.seat+' · Đạn '+Number(x.bet).toLocaleString('vi')+' xu').join('<br>')+'</p>':'<p>Chưa có người chơi thật nào online.</p>');
+ }catch(e){}}
+ showModal('<h3>👤 '+escHtml(displayName)+'</h3><p>Tên đăng nhập: <b>'+escHtml(usernameAcc)+'</b><br>Xu: '+Math.floor(coins).toLocaleString('vi')+' · Lv'+lv+'</p>'+extra+'<br><button class="sbtn" id="au_logout" style="background:linear-gradient(#e53935,#b71c1c)">Đăng xuất</button> <button class="sbtn" style="background:#78909c" onclick="hideModal()">Đóng</button>');
+ $('au_logout').onclick=()=>{authToken='';authOk=false;isAdmin=false;localStorage.removeItem('bccb_token');if(ws)try{ws.close()}catch(e){}coins=0;save();showLogin('Đã đăng xuất.')}};
 showLogin();
 if(authToken)apiAuth('/api/auth/me',{token:authToken}).then(d=>{if(d.ok)applyAccount(Object.assign(d,{token:authToken}));
  else{authToken='';localStorage.removeItem('bccb_token');showLogin('Phiên đăng nhập hết hạn, đăng nhập lại nhé.')}}).catch(()=>showLogin('Chưa nối được máy chủ, kiểm tra mạng rồi tải lại trang.'));
@@ -398,6 +409,9 @@ function connectWS(){try{ws=new WebSocket((location.protocol==='https:'?'wss://'
  ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
   if(m.type==='authRequired'){authOk=false;showLogin(m.msg);try{ws.close()}catch(e){}return}
   if(m.type==='joined'){mySeat=m.seat;$('online').textContent='👥 Bàn '+m.room+' · Ghế '+(m.seat+1)+'/6'}
+  if(m.type==='adminRefill'){coins=m.coins;stage=m.stage;mySeat=m.seat;$('refillbar').style.display='none';save();
+   texts.push({x:W/2,y:H*.35,t:'🪙 Đã cấp lại 1.000.000 xu — Ải '+m.stage+' · Bàn '+m.room+'!',l:3.5,c:'#ffe082'});
+   burst(W/2,H/2,'#ffd54a',60)}
   if(m.type==='state'){seats=m.seats;stage=m.stage;round=m.round;roundLeft=m.left;
    onlineFish=m.fish;serverBoss=m.boss;phase=m.phase||'play';
    $('online').textContent='👥 Bàn '+m.room+' · '+seats.length+'/6 người';
@@ -436,11 +450,13 @@ function drawSeats(){seats.forEach(s=>{if(s.seat===mySeat)return;const p=seatPos
  ctx.beginPath();ctx.roundRect(-w/2,8,w,20,9);ctx.fill();
  ctx.fillStyle=s.bot?'#b0bec5':'#ffe082';ctx.font='bold 11px system-ui';
  ctx.fillText(s.name+' · '+s.bet,p.x-p.x,p.y-p.y+22);ctx.restore()});
- remoteShots=remoteShots.filter(r=>{r.t+=1/52; // đạn người khác cũng chậm vì cản nướcconst x=r.x+(r.tx-r.x)*r.t,y=r.y+(r.ty-r.y)*r.t;
+ remoteShots=remoteShots.filter(r=>{r.t+=1/52; // đạn người khác cũng chậm vì cản nước
+  const x=r.x+(r.tx-r.x)*r.t,y=r.y+(r.ty-r.y)*r.t;
   ctx.shadowColor='#80deea';ctx.shadowBlur=12;ctx.fillStyle='#80deea';
   ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill();ctx.shadowBlur=0;
   if(r.t>=1){firework(r.tx,r.ty,false);return false}return true})}
-function loop(){frame++;
+function loop(){try{loopBody()}catch(e){console.error('loop',e);try{ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.shadowBlur=0}catch(_){}}requestAnimationFrame(loop)}
+function loopBody(){frame++;
  if(!ws||ws.readyState!==1){roundLeft-=1/60;
   if(phase==='play'){
    if(!bossSpawned&&roundLeft<=10){bossSpawned=true;const dir=Math.random()<.5?1:-1;
@@ -500,6 +516,6 @@ function loop(){frame++;
    ctx.fillStyle='#ffe082';ctx.font='900 30px system-ui';ctx.textAlign='center';
    ctx.fillText(winText.t,W/2,H*.3+62);ctx.fillStyle='#fff';ctx.font='900 34px system-ui';
    ctx.fillText(winText.s,W/2,H*.3+112);if(winText.l<=0)winText=null}
- ctx.restore();requestAnimationFrame(loop)}
+ ctx.restore()}
 save();loop();
 </script></body></html>
