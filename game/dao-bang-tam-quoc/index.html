@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Đảo Băng Tam Quốc — Game quản lý đảo băng câu cá phục vụ khách</title>
+<meta name="description" content="Đảo Băng Tam Quốc: đảo khổng lồ 16 khu quán cùng đại tạp hóa AEON Mall Cát Hải giáp khu du lịch, dân cư, nhà hàng, khách sạn, lượng khách tới 10.000 người, thuê tới 200 phụ việc. Chơi miễn phí trên web và Android.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#0b2a44;color:#123}
+#wrap{position:relative;width:100%;height:calc(100dvh - 60px);overflow:hidden;background:#9fd8f2}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;z-index:5}
+.pill{background:rgba(255,255,255,.92);border-radius:999px;padding:7px 14px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.2);font-size:16px}
+#hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(10,40,70,.75);color:#fff;padding:7px 16px;border-radius:999px;font-size:13px;white-space:nowrap;z-index:5;pointer-events:none}
+#adbar{position:fixed;left:0;right:0;bottom:0;height:60px;background:#e8eef2;color:#8a9aa5;display:flex;align-items:center;justify-content:center;font-size:13px;letter-spacing:2px;z-index:50;border-top:1px solid #cfdbe3}
+body{padding-bottom:60px}
+footer{background:#fff;padding:22px 18px 34px;max-width:820px;margin:0 auto;line-height:1.65}
+footer h2{color:#0b5fa5;font-size:18px}footer a{color:#0b5fa5}
+.tai{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+.tai a{background:#0b5fa5;color:#fff;font-weight:700;padding:11px 20px;border-radius:999px;text-decoration:none}
+.tai a.web{background:#ff7a1a}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4636053912804445" crossorigin="anonymous"></script>
+</head><body>
+<div id="wrap"><canvas id="cv"></canvas>
+<div id="hud"><div class="pill">🪙 <span id="coins">20</span></div><div class="pill">🐟 <span id="carry">0</span> · 🥫 <span id="cans">0</span> · 🧑‍🍳 <span id="staff">0</span></div><div class="pill">👥 <span id="crowd">0</span>/10.000</div></div>
+<div id="hint">Kéo để di chuyển · AEON Mall Cát Hải phía đông nam đảo · Khách tới 10.000 người</div></div>
+<footer>
+<h2>Đảo Băng Tam Quốc</h2>
+<p>Bạn là chủ quán trên đảo băng khổng lồ: 16 khu quán rải khắp đảo, cùng đại tạp hóa <b>AEON Mall Cát Hải</b> ở phía đông nam, giáp khu du lịch, khu dân cư, nhà hàng và khách sạn đông người. Mở AEON Mall rồi mở dần 5 tầng, lượng khách phục vụ tăng tới 10.000 người, thuê tới 200 người phụ việc. Khách xếp hàng ở mọi quầy, mỗi khách cần 2–5 hộp cá và trả xu.</p>
+<div class="tai"><a href="https://gia.hialo.vn/tai-app/Dao-Bang-Tam-Quoc.apk">⬇ Tải APK cho Android</a><a class="web" href="#wrap">▶ Chơi trên web (iOS)</a></div>
+<h2>Giới thiệu</h2><p>Game quản lý nhẹ nhàng của HIALO, vẽ hoàn toàn bằng canvas, chơi ngay trên trình duyệt điện thoại và máy tính, tiến trình tự lưu trên máy của bạn.</p>
+<h2>Điều khoản</h2><p>Chơi miễn phí cho mục đích giải trí. Xu trong game là xu ảo, không có giá trị tiền thật, không rút hay quy đổi được.</p>
+<h2>Chính sách bảo mật</h2><p>Game không thu thập thông tin cá nhân. Tiến trình chơi chỉ lưu trong bộ nhớ trình duyệt (localStorage) trên thiết bị của bạn. Trang web có thể hiển thị quảng cáo Google AdSense; bản ứng dụng Android hiện chưa gắn quảng cáo.</p>
+<h2>Nguyên tắc người dùng</h2><p>Chơi lành mạnh, không gian lận phá hoại trải nghiệm của người khác. Mọi góp ý gửi về hộp thư liên hệ bên dưới.</p>
+<h2>Liên hệ</h2><p>Email: <a href="mailto:hotro@hialo.vn">hotro@hialo.vn</a></p>
+<p><a href="privacy.html">Chính sách bảo mật</a> · <a href="terms.html">Điều khoản sử dụng</a> · <a href="xoa-du-lieu.html">Xóa dữ liệu</a></p>
+</footer>
+<div id="adbar">Quảng cáo</div>
+<script>
+"use strict";
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',resize);
+// ---- state (tuong thich nguoc ban cu: giu coins/helpers/unlocked table1-3) ----
+let S={coins:20,fishCap:6,fishRate:1,helpers:0,tables:0,unlocked:{},served:0,zones:{},aeonFloors:0,crowd:0};
+try{const s=JSON.parse(localStorage.getItem('daoBangTamQuoc'));if(s&&typeof s.coins==='number')S=Object.assign(S,s)}catch(e){}
+if(!S.zones)S.zones={};
+function save(){try{localStorage.setItem('daoBangTamQuoc',JSON.stringify(S))}catch(e){}}
+// ---- the gioi: dao rx 4920 x ry 3400 (ban cu 492x340 -> dien tich gap 100 lan) ----
+const IRX=4920,IRY=3400;
+const ZONE_DEFS=[
+ ['Khu Trung Tâm',0,0,0],['Bàn Ghế',-700,-520,20],['Bàn VIP',760,-560,60],['Khu Tiệc',-1500,-420,150],
+ ['Khu Lều Trại',1500,-460,320],['Khu Kho Cá',-800,760,650],['Khu Chợ Băng',860,780,1200],['Khu VIP Hoàng Gia',0,-1250,2400],
+ ['Khu Tiệc Lớn',-2300,420,4500],['Khu Ẩm Thực',2350,430,8000],['Khu Resort Băng',-2250,-1150,14000],['Khu Cảng Đông',2300,-1180,24000],
+ ['Khu Cảng Tây',-3300,-250,40000],['Khu Băng Đăng',3350,-260,65000],['Khu Cung Điện',0,1650,100000],['Khu Đế Chế',0,-2250,160000],
+ ['AEON Mall Cát Hải',2150,1550,20000]
+];
+const zones=ZONE_DEFS.map((d,i)=>({i,name:d[0],x:d[1],y:d[2],cost:d[3],
+ counter:{x:d[1]+150,y:d[2]-40},kitchen:{x:d[1]-210,y:d[2]+60},pad:{x:d[1],y:d[2]+300},hire:{x:d[1]+330,y:d[2]+190},
+ spent:0,paid:0}));
+const AEON=zones[16];
+AEON.counter={x:AEON.x+330,y:AEON.y+300};AEON.kitchen={x:AEON.x-380,y:AEON.y+320};
+AEON.pad={x:AEON.x,y:AEON.y+560};AEON.hire={x:AEON.x+620,y:AEON.y+470};
+const AEON_FLOOR_COST=[0,35000,60000,100000,160000,250000]; // mo tang 2..6? floors total 5 sau tang tret
+const floorPad={x:AEON.x-620,y:AEON.y+470,spent:0,paid:0};
+const SATELLITES=[
+ {name:'🏖️ Khu Du Lịch',x:1180,y:980,kind:'tour'},
+ {name:'🏘️ Khu Dân Cư',x:1180,y:2280,kind:'home'},
+ {name:'🍽️ Nhà Hàng',x:3120,y:980,kind:'food'},
+ {name:'🏨 Khách Sạn',x:3120,y:2280,kind:'hotel'}];
+function aeonLevel(){return AEON.open?Math.max(1,S.aeonFloors||1):0}
+function crowdCapacity(){return Math.min(10000,openZones().length*60+aeonLevel()*1850)}
+// khu 0 mien phi; table1-3 ban cu -> khu 1-3
+zones[0].open=true;
+if(S.unlocked.table1)zones[1].open=true;
+if(S.unlocked.table2)zones[2].open=true;
+if(S.unlocked.table3)zones[3].open=true;
+for(const k in S.zones)if(zones[+k])zones[+k].open=true;
+function openZones(){return zones.filter(z=>z.open)}
+function syncSave(){S.zones={};zones.forEach(z=>{if(z.open&&z.i>3)S.zones[z.i]=1});
+ if(zones[1].open)S.unlocked.table1=1;if(zones[2].open)S.unlocked.table2=1;if(zones[3].open)S.unlocked.table3=1;
+ S.tables=Math.max(0,openZones().length-1)}
+// 12 cau tau quanh dao + 1 cau trung tam phia nam
+const piers=[{x:0,y:430}];
+for(let i=0;i<12;i++){const a=i/12*Math.PI*2+0.26;piers.push({x:Math.cos(a)*(IRX-260),y:Math.sin(a)*(IRY-200)})}
+function nearestPier(p){let b=piers[0],bd=1e18;for(const q of piers){const d=(p.x-q.x)**2+(p.y-q.y)**2;if(d<bd){bd=d;b=q}}return b}
+const ROD={x:-420,y:330};
+const MAX_HELPERS=200;
+function helperCost(){const h=S.helpers;return h<20?Math.round(15*Math.pow(1.32,h)):Math.round(3885*Math.pow(1.045,h-20))}
+function rodLvl(){return Math.round((S.fishRate-1)/0.45)}
+const player={x:0,y:180,vx:0,vy:0,fish:0,cans:0,face:1,walk:0,fishT:0,cookT:0,serveT:0};
+let customers=[],helpers=[],flyers=[],snow=[],crowdAgents=[],spawnT=0,cam={x:0,y:0},time=0,toast='',toastT=0,revAcc=0;
+// cay + vet tuyet: sinh xac dinh, chi ve trong khung hinh
+function rnd(seed){let t=seed+0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
+const trees=[],patches=[];
+for(let i=0;i<900;i++){const a=rnd(i*3+1)*6.283,r=Math.sqrt(rnd(i*3+2))*0.94;
+ const x=Math.cos(a)*IRX*r,y=Math.sin(a)*IRY*r;
+ if(zones.some(z=>Math.hypot(z.x-x,z.y-y)<(z===AEON?820:430)))continue;
+ if(SATELLITES.some(z=>Math.hypot(z.x-x,z.y-y)<380))continue;
+ trees.push({x,y,s:0.8+rnd(i*3+3)*0.7})}
+for(let i=0;i<260;i++){const a=rnd(i*7+11)*6.283,r=Math.sqrt(rnd(i*7+12))*0.92;
+ patches.push({x:Math.cos(a)*IRX*r,y:Math.sin(a)*IRY*r,rx:90+rnd(i*7+13)*180,ry:36+rnd(i*7+14)*60})}
+for(let i=0;i<110;i++)snow.push({x:Math.random(),y:Math.random(),s:1+Math.random()*2.4,v:0.03+Math.random()*0.05,ph:Math.random()*6});
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function queuePos(z,i){const col=i%10,row=Math.floor(i/10);return{x:z.counter.x+105+col*46,y:z.counter.y+62+row*52}}
+function maxCustomers(){return Math.min(280,10+openZones().length*12+aeonLevel()*30)}
+function zoneQueue(z){return customers.filter(c=>c.zone===z&&c.state!=='leave')}
+function spawnCustomer(){
+ if(customers.length>=maxCustomers())return;
+ const oz=openZones();const z=oz[Math.floor(Math.random()*oz.length)];
+ if(zoneQueue(z).length>=(z===AEON?44:22))return;
+ const p=queuePos(z,zoneQueue(z).length);
+ customers.push({x:p.x+520,y:p.y+300,need:2+Math.min(3,Math.floor(z.i/4)),wait:0,walk:0,state:'in',zone:z,leaveT:0});
+}
+for(let i=0;i<8;i++){spawnCustomer();const c=customers[i];if(c){const p=queuePos(c.zone,i);c.x=p.x;c.y=p.y;c.state='wait'}}
+function makeHelper(n){const oz=openZones();const z=oz[n%oz.length];
+ helpers.push({x:z.x+40,y:z.y+120,fish:0,cans:0,state:'fish',t:Math.random(),walk:0,face:1,slot:n,zone:z})}
+for(let i=0;i<Math.min(S.helpers,MAX_HELPERS);i++)makeHelper(i);
+function moveToward(o,tx,ty,sp,dt){const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy);if(d<4)return true;
+ o.x+=dx/d*sp*dt;o.y+=dy/d*sp*dt;o.face=dx<0?-1:1;o.walk+=dt*10;return d<16}
+function addFlyer(x,y,tx,ty,icon,onArrive){if(flyers.length>220)return;flyers.push({x,y,sx:x,sy:y,tx,ty,t:0,icon,onArrive})}
+function payCustomer(c){c.state='leave';c.leaveT=0;S.served++;
+ const pay=12+c.zone.i*3+openZones().length*2+(c.zone===AEON?aeonLevel()*14:0);
+ for(let i=0;i<3;i++)addFlyer(c.x,c.y-40,player.x,player.y-60,'🪙',i===0?()=>{S.coins+=pay}:null);
+ if(dist(c,player)>900)S.coins+=pay;}
+let joy=null;
+cv.addEventListener('pointerdown',e=>{joy={sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(joy){joy.x=e.clientX;joy.y=e.clientY}});
+const endJoy=()=>joy=null;cv.addEventListener('pointerup',endJoy);cv.addEventListener('pointercancel',endJoy);
+let keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=1);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+// dung tren o: tra dan xu mo khoa/thue/nang cap
+function standPay(obj,cost,dt,onDone){
+ if(dist(player,obj)>=58||S.coins<=0)return;
+ obj.paid=(obj.paid||0)+dt*Math.max(14,cost/6);
+ const whole=Math.floor(obj.paid);
+ if(whole>0){const pay=Math.min(whole,S.coins,cost-(obj.spent||0));
+  obj.spent=(obj.spent||0)+pay;S.coins-=pay;obj.paid-=whole;
+  if(obj.spent>=cost){obj.spent=0;obj.paid=0;onDone()}}}
+function update(dt){
+ time+=dt;if(toastT>0)toastT-=dt;
+ let mx=0,my=0;
+ if(joy){const dx=joy.x-joy.sx,dy=joy.y-joy.sy,d=Math.hypot(dx,dy);if(d>10){mx=dx/d*Math.min(1,d/55);my=dy/d*Math.min(1,d/55)}}
+ if(keys.a||keys.arrowleft)mx-=1;if(keys.d||keys.arrowright)mx+=1;if(keys.w||keys.arrowup)my-=1;if(keys.s||keys.arrowdown)my+=1;
+ const sp=340;player.x+=mx*sp*dt;player.y+=my*sp*dt;
+ if(mx)player.face=mx<0?-1:1;if(mx||my)player.walk+=dt*11;
+ const er=Math.hypot(player.x/IRX,player.y/IRY);
+ if(er>0.985){player.x*=0.985/er;player.y*=0.985/er}
+ cam.x+=(player.x-cam.x)*Math.min(1,dt*4);cam.y+=(player.y-cam.y)*Math.min(1,dt*4);
+ const oz=openZones();
+ // cau ca o cau tau gan nhat
+ const pier=nearestPier(player);
+ if(dist(player,pier)<92&&player.fish+player.cans<S.fishCap){
+   player.fishT+=dt*S.fishRate;
+   if(player.fishT>0.72){player.fishT=0;const px=player.x,py=player.y;
+     addFlyer(pier.x+(Math.random()*70-35),pier.y+58,px,py-46,'🐟',()=>{if(player.fish+player.cans<S.fishCap)player.fish++});}
+ } else player.fishT=0;
+ // bep + quầy cua khu gan nhat da mo
+ let nearZ=null,nd=1e18;for(const z of oz){const d=dist(player,z);if(d<nd){nd=d;nearZ=z}}
+ if(nearZ&&dist(player,nearZ.kitchen)<92&&player.fish>0&&player.cans<S.fishCap){
+   player.cookT+=dt;
+   if(player.cookT>0.5){player.cookT=0;player.fish--;const px=player.x,py=player.y,k=nearZ.kitchen;
+     addFlyer(k.x,k.y-30,px,py-46,'🥫',()=>player.cans++);}
+ } else player.cookT=0;
+ const front=nearZ?customers.find(c=>c.zone===nearZ&&c.state==='wait'):null;
+ if(nearZ&&dist(player,nearZ.counter)<100&&player.cans>0&&front){
+   player.serveT+=dt;
+   if(player.serveT>0.4){player.serveT=0;player.cans--;front.need--;
+     addFlyer(player.x,player.y-46,front.x,front.y-40,'🥫',null);
+     if(front.need<=0)payCustomer(front);}
+ } else player.serveT=0;
+ // mo khu moi
+ for(const z of zones){if(z.open)continue;
+   standPay(z.pad,z.cost,dt,()=>{z.open=true;if(z===AEON&&!S.aeonFloors)S.aeonFloors=1;syncSave();save();
+     toast=z===AEON?'🎉 Đã mở AEON Mall Cát Hải tầng 1! Khách từ khu du lịch, dân cư, nhà hàng, khách sạn đổ về!':'🎉 Đã mở '+z.name+'! Khách sẽ đông hơn.';toastT=5;
+     for(let i=0;i<6;i++)spawnCustomer();});}
+ // thue phu viec o o thue cua moi khu da mo (tran 50)
+ if(S.helpers<MAX_HELPERS){const cost=helperCost();
+   for(const z of oz)standPay(z.hire,cost,dt,()=>{
+     if(S.helpers<MAX_HELPERS){S.helpers++;makeHelper(S.helpers-1);save();
+       toast='🧑‍🍳 Đã thuê phụ việc thứ '+S.helpers+'/'+MAX_HELPERS;toastT=3;}});}
+ // nang cap can cau (khong tran cung, gia tang dan)
+ {const lvl=rodLvl(),cost=Math.round(30*Math.pow(1.45,lvl));
+  standPay(ROD,cost,dt,()=>{S.fishRate+=0.45;S.fishCap+=3;save();
+    toast='🎣 Cần câu cấp '+(lvl+1)+', chứa '+S.fishCap+' cá/hộp';toastT=3;});}
+ // mo them tang AEON Mall (toi da 5 tang)
+ if(AEON.open&&aeonLevel()<5){const fc=AEON_FLOOR_COST[aeonLevel()];
+   standPay(floorPad,fc,dt,()=>{S.aeonFloors=aeonLevel()+1;save();
+     toast='🏬 AEON Mall Cát Hải mở tầng '+S.aeonFloors+'/5! Lượng khách tăng mạnh!';toastT=5;});}
+ // luong khach tong hop toi 10.000 + doanh thu theo khach/phu viec
+ {const cap=crowdCapacity();
+  S.crowd=Math.min(cap,(S.crowd||0)+dt*Math.max(2,cap*0.012)*(0.4+Math.min(1.6,S.helpers/40)));
+  if(S.crowd>cap)S.crowd=cap;
+  const rate=S.crowd*0.02*(0.2+0.8*Math.min(1,S.helpers/150));
+  revAcc+=rate*dt;const whole=Math.floor(revAcc);
+  if(whole>0){S.coins+=whole;revAcc-=whole}
+  // khach dai dien dong quanh AEON + khu ve tinh (toi da 240 nguoi ve)
+  const target=AEON.open?Math.min(240,Math.floor(S.crowd/42)):0;
+  while(crowdAgents.length<target){const hub=Math.random()<0.62?AEON:SATELLITES[Math.floor(Math.random()*4)];
+    crowdAgents.push({x:hub.x+(Math.random()*900-450),y:hub.y+(Math.random()*560-180),tx:0,ty:0,walk:Math.random()*6,coat:['#d63a2f','#e67e22','#8e44ad','#16a085','#c2185b'][Math.floor(Math.random()*5)]});}
+  if(crowdAgents.length>target)crowdAgents.length=target;
+  for(const a of crowdAgents){if(!a.tx||Math.hypot(a.tx-a.x,a.ty-a.y)<14){
+      const hub=Math.random()<0.62?AEON:SATELLITES[Math.floor(Math.random()*4)];
+      a.tx=hub.x+(Math.random()*980-490);a.ty=hub.y+120+Math.random()*430;}
+    moveToward(a,a.tx,a.ty,62,dt);}}
+ // khach: sinh nhanh theo so khu
+ spawnT+=dt;const interval=Math.max(0.35,3.2-oz.length*0.22);
+ if(spawnT>interval){spawnT=0;spawnCustomer();if(oz.length>=6)spawnCustomer()}
+ const qIndex={};
+ for(const c of customers){
+   if(c.state==='leave'){c.leaveT+=dt;moveToward(c,c.x+600,c.y+320,170,dt);continue}
+   const qi=qIndex[c.zone.i]=(qIndex[c.zone.i]||0)+1;
+   const p=queuePos(c.zone,qi-1);const arrived=moveToward(c,p.x,p.y,150,dt);
+   c.state=arrived?'wait':'in';if(arrived)c.wait+=dt;
+   if(c.wait>150)c.state='leave';
+ }
+ customers=customers.filter(c=>!(c.state==='leave'&&(c.leaveT>4||Math.hypot(c.x/IRX,c.y/IRY)>1.05)));
+ // phu viec: phan bo deu cac khu da mo, vong cau-nuong-phuc vu
+ const ozNow=openZones();
+ helpers.forEach((h,idx)=>{h.zone=ozNow[idx%ozNow.length];h.t+=dt;const z=h.zone;
+   const hp=nearestPier(z),hsp=275;
+   if(h.state==='fish'){if(moveToward(h,hp.x-50+(idx%7)*18,hp.y-8,hsp,dt)){
+      if(h.t>0.75){h.t=0;h.fish++;addFlyer(hp.x,hp.y+55,h.x,h.y-44,'🐟',null);
+        if(h.fish>=6){h.state='cook';h.t=0}}}}
+   else if(h.state==='cook'){if(moveToward(h,z.kitchen.x+56,z.kitchen.y+36+(idx%5)*24,hsp,dt)){
+      if(h.t>0.55&&h.fish>0){h.t=0;h.fish--;h.cans++;addFlyer(z.kitchen.x,z.kitchen.y-30,h.x,h.y-44,'🥫',null)}
+      if(h.fish===0){h.state='serve';h.t=0}}}
+   else{if(moveToward(h,z.counter.x-34,z.counter.y+54+(idx%5)*26,hsp,dt)){
+      const f=customers.find(c=>c.zone===z&&c.state==='wait');
+      if(h.t>0.45&&h.cans>0&&f){h.t=0;h.cans--;f.need--;addFlyer(h.x,h.y-44,f.x,f.y-40,'🥫',null);
+        if(f.need<=0)payCustomer(f)}
+      if(h.cans===0){h.state='fish';h.t=0}}}});
+ for(const f of flyers){f.t+=dt*2.1;const t=Math.min(1,f.t);
+   f.x=f.sx+(f.tx-f.sx)*t;f.y=f.sy+(f.ty-f.sy)*t-Math.sin(t*Math.PI)*70;
+   if(t>=1&&!f.done){f.done=1;if(f.onArrive)f.onArrive()}}
+ flyers=flyers.filter(f=>!f.done);
+ document.getElementById('coins').textContent=S.coins;
+ document.getElementById('carry').textContent=player.fish;
+ document.getElementById('cans').textContent=player.cans;
+ document.getElementById('staff').textContent=S.helpers+'/'+MAX_HELPERS;
+ document.getElementById('crowd').textContent=Math.floor(S.crowd||0).toLocaleString('vi-VN');
+}
+// ---- ve (chi ve trong khung hinh) ----
+function ellipse(x,y,rx,ry,fill){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,6.29);ctx.fillStyle=fill;ctx.fill()}
+function rr(x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill()}
+function text(t,x,y,size,color,align){ctx.font='800 '+size+'px sans-serif';ctx.textAlign=align||'center';ctx.fillStyle=color||'#123';ctx.fillText(t,x,y)}
+function inView(x,y,m){return Math.abs(x-cam.x)<W/2+(m||160)&&Math.abs(y-cam.y)<H/2+(m||160)}
+function person(x,y,coat,face,walk,stackIcon,stackN,angry){
+ const bob=Math.abs(Math.sin(walk))*3;
+ ellipse(x,y+16,17,6,'rgba(30,80,120,.25)');
+ ctx.strokeStyle='#33475e';ctx.lineWidth=6;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(x-4,y+4-bob);ctx.lineTo(x-6+Math.sin(walk)*6,y+17);ctx.moveTo(x+4,y+4-bob);ctx.lineTo(x+6-Math.sin(walk)*6,y+17);ctx.stroke();
+ rr(x-13,y-22-bob,26,30,10,coat);rr(x-13,y-6-bob,26,5,2,'rgba(255,255,255,.85)');
+ ctx.beginPath();ctx.arc(x,y-32-bob,11,0,6.29);ctx.fillStyle='#ffd9b3';ctx.fill();
+ ctx.beginPath();ctx.arc(x,y-36-bob,11,Math.PI,0);ctx.fillStyle=coat;ctx.fill();
+ rr(x-12,y-38-bob,24,5,2,'#fff');
+ ctx.fillStyle='#222';ctx.beginPath();ctx.arc(x+face*4-3,y-31-bob,1.6,0,6.29);ctx.arc(x+face*4+3,y-31-bob,1.6,0,6.29);ctx.fill();
+ if(angry){ctx.strokeStyle='#c00';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-7,y-36-bob);ctx.lineTo(x-1,y-33-bob);ctx.moveTo(x+7,y-36-bob);ctx.lineTo(x+1,y-33-bob);ctx.stroke();text('💢',x+16,y-44-bob,17)}
+ const sn=Math.min(stackN,12);
+ for(let i=0;i<sn;i++)text(stackIcon,x-face*10,y-34-bob-i*15,19);
+}
+function drawPad(x,y,label,sub,color){
+ ellipse(x,y+14,62,24,color==='gold'?'rgba(255,170,0,.22)':'rgba(11,95,165,.18)');
+ ctx.setLineDash([6,6]);ctx.strokeStyle=color==='gold'?'#e08a00':'#0b5fa5';ctx.lineWidth=3;
+ ctx.beginPath();ctx.ellipse(x,y+14,62,24,0,0,6.29);ctx.stroke();ctx.setLineDash([]);
+ text(label,x,y-16,16,color==='gold'?'#8a5a00':'#0b4a73');
+ text(sub,x,y+24,17,'#b8860b');
+}
+function drawSatellite(sat){
+ if(!inView(sat.x,sat.y,620))return;
+ ellipse(sat.x,sat.y+40,330,150,AEON.open?'rgba(255,236,200,.75)':'rgba(210,230,242,.6)');
+ if(sat.kind==='hotel'){rr(sat.x-90,sat.y-300,180,330,12,'#fdf6ec');rr(sat.x-104,sat.y-330,208,42,12,'#7b1fa2');
+   for(let r=0;r<6;r++)for(let c=0;c<4;c++)rr(sat.x-66+c*38,sat.y-268+r*46,24,28,4,AEON.open?'#ffe082':'#bcd9ea');
+   rr(sat.x-26,sat.y-52,52,82,8,'#6d4c41')}
+ else if(sat.kind==='home'){for(let i=0;i<5;i++){const hx=sat.x-240+i*120,hy=sat.y-40+(i%2)*110;
+   rr(hx-42,hy-40,84,74,8,['#fff3e0','#e3f2fd','#fce4ec','#e8f5e9','#fff8e1'][i]);
+   ctx.beginPath();ctx.moveTo(hx-52,hy-40);ctx.lineTo(hx+52,hy-40);ctx.lineTo(hx,hy-84);ctx.fillStyle='#c0392b';ctx.fill();
+   rr(hx-11,hy-6,22,40,4,'#6d4c41');rr(hx-32,hy-26,18,18,3,'#ffe082');rr(hx+15,hy-26,18,18,3,'#ffe082')}}
+ else if(sat.kind==='food'){rr(sat.x-190,sat.y-120,380,160,14,'#fff8e1');rr(sat.x-206,sat.y-156,412,48,14,'#e65100');
+   for(let i=0;i<5;i++){ellipse(sat.x-140+i*70,sat.y+92,30,12,'#cfe9f7');text('☂️',sat.x-140+i*70,sat.y+74,30);text('🥫',sat.x-140+i*70,sat.y+96,17)}
+   for(let i=0;i<4;i++)rr(sat.x-150+i*84,sat.y-82,58,66,6,'#ffe0b2')}
+ else{ellipse(sat.x,sat.y+66,260,66,'#bfe6f7');
+   text('⛴️',sat.x-150,sat.y+62,58);text('🏖️',sat.x+40,sat.y+40,46);text('🎡',sat.x+180,sat.y-30,64);
+   for(let i=0;i<4;i++)text('☂️',sat.x-60+i*76,sat.y+104,28)}
+ text(sat.name,sat.x,sat.y-356,21,'#0b4a73');
+ if(!AEON.open)text('(đông khách khi AEON Mall mở)',sat.x,sat.y-326,13,'#5a7a8c');
+}
+function drawAEON(z){
+ if(!inView(z.x,z.y,1050))return;
+ if(!z.open){ellipse(z.x,z.y+60,560,260,'rgba(210,230,242,.7)');
+   ctx.strokeStyle='#90a4ae';ctx.lineWidth=5;ctx.setLineDash([12,10]);
+   ctx.strokeRect(z.x-400,z.y-190,800,380);ctx.setLineDash([]);
+   text('🏗️ ĐẠI TẠP HÓA',z.x,z.y-110,26,'#7b1fa2');
+   text('AEON Mall Cát Hải',z.x,z.y-58,44,'#ad1457');
+   text('Giáp khu du lịch · dân cư · nhà hàng · khách sạn',z.x,z.y-6,19,'#0b4a73');
+   text('Lượng khách phục vụ tới 10.000 người',z.x,z.y+34,19,'#e65100');
+   drawPad(z.pad.x,z.pad.y,'🔒 Mở AEON Mall Cát Hải','🪙 '+(z.cost-(z.pad.spent||0)),'gold');
+   text('Đứng lên ô để mở đại tạp hóa',z.pad.x,z.pad.y+52,14,'#0b4a73');return}
+ const lv=aeonLevel();
+ ellipse(z.x,z.y+90,620,300,'rgba(255,224,178,.65)');
+ // toa nha nhieu tang
+ const bw=820,fh=86,baseY=z.y+210,topY=baseY-lv*fh;
+ rr(z.x-bw/2,topY,bw,lv*fh+30,18,'#fdf6ec');
+ for(let f=0;f<lv;f++){const fy=baseY-(f+1)*fh;
+   rr(z.x-bw/2,fy,bw,fh-8,10,['#fce4ec','#e3f2fd','#e8f5e9','#fff3e0','#f3e5f5'][f]);
+   for(let i=0;i<10;i++)rr(z.x-bw/2+34+i*78,fy+16,56,44,6,AEON.open?'#fff9c4':'#bcd9ea');
+   text('Tầng '+(f+1),z.x-bw/2+58,fy+fh-16,15,'#7b1fa2','left');
+   text(['🛒 Siêu thị','🍔 Ẩm thực','👕 Thời trang','🎮 Giải trí','🎬 Rạp phim'][f],z.x+bw/2-58,fy+fh-16,16,'#ad1457','right')}
+ rr(z.x-bw/2-16,topY-64,bw+32,66,16,'#ad1457');
+ text('AEON Mall Cát Hải',z.x,topY-20,42,'#fff');
+ text('👥 Khách đang phục vụ: '+Math.floor(S.crowd||0).toLocaleString('vi-VN')+' / 10.000',z.x,baseY+52,20,'#ad1457');
+ // quay + bep lon
+ const c=z.counter,k=z.kitchen;
+ rr(c.x-120,c.y-44,240,74,12,'#8a5a33');rr(c.x-130,c.y-66,260,30,10,'#ad1457');
+ text('🥫 Quầy AEON ('+(lv*4)+' quầy)',c.x,c.y-44,17,'#fff');
+ for(let i=0;i<8;i++)text('🥫',c.x-88+i*26,c.y+12,20);
+ rr(k.x-104,k.y-62,208,112,14,'#fff3e0');rr(k.x-114,k.y-82,228,32,12,'#c0392b');
+ text('🔥 Bếp AEON ('+(lv*3)+' bếp)',k.x,k.y-59,17,'#fff');
+ text('🐟➜🥫 🐟➜🥫 🐟➜🥫',k.x,k.y+30,20);
+ if(S.helpers<MAX_HELPERS)drawPad(z.hire.x,z.hire.y,'🧑‍🍳 Thuê phụ việc','🪙 '+helperCost()+' ('+S.helpers+'/'+MAX_HELPERS+')','gold');
+ else drawPad(z.hire.x,z.hire.y,'🧑‍🍳 Thuê phụ việc','ĐÃ TỐI ĐA 200','gold');
+ if(lv<5)drawPad(floorPad.x,floorPad.y,'🏬 Mở tầng '+(lv+1)+'/5 AEON','🪙 '+(AEON_FLOOR_COST[lv]-(floorPad.spent||0)),'gold');
+ else drawPad(floorPad.x,floorPad.y,'🏬 AEON Mall đủ 5 tầng','👥 10.000 khách','gold');
+}
+function drawZone(z){
+ if(z===AEON){drawAEON(z);return}
+ if(!inView(z.x,z.y,760))return;
+ if(!z.open){drawPad(z.pad.x,z.pad.y,'🔒 '+z.name,'🪙 '+(z.cost-(z.pad.spent||0)),'blue');
+   text('Đứng lên ô để mở khu',z.pad.x,z.pad.y+52,13,'#0b4a73');return}
+ ellipse(z.x,z.y+30,430,190,'rgba(190,228,248,.55)');
+ text('🏮 '+z.name,z.x,z.y-215,19,'#0b4a73');
+ // ban an
+ for(let i=0;i<4;i++){const bx=z.x-300+i*150,by=z.y-150+(i%2)*46;
+   ellipse(bx,by+16,52,18,'#cfe9f7');rr(bx-34,by-14,68,12,5,'#a97643');
+   ctx.fillStyle='#7a4a21';ctx.fillRect(bx-4,by-2,8,20);
+   text('🪑',bx-52,by+8,24);text('🪑',bx+52,by+8,24);text('🥫',bx,by-20,20)}
+ // bep
+ const k=z.kitchen;
+ rr(k.x-72,k.y-58,144,104,14,'#fff3e0');rr(k.x-82,k.y-76,164,30,12,'#c0392b');
+ text('🔥 Bếp nướng',k.x,k.y-55,17,'#fff');
+ ellipse(k.x-30,k.y+12,26,12,'#555');ellipse(k.x+30,k.y+12,26,12,'#555');
+ text('🐟➜🥫',k.x,k.y+38,19);
+ // quay
+ const c=z.counter;
+ rr(c.x-84,c.y-40,168,66,12,'#8a5a33');rr(c.x-92,c.y-58,184,26,10,'#0b5fa5');
+ text('🥫 Quầy phục vụ',c.x,c.y-40,17,'#fff');
+ for(let i=0;i<5;i++)text('🥫',c.x-56+i*28,c.y+8,20);
+ // o thue
+ if(S.helpers<MAX_HELPERS)drawPad(z.hire.x,z.hire.y,'🧑‍🍳 Thuê phụ việc','🪙 '+helperCost()+' ('+S.helpers+'/'+MAX_HELPERS+')','gold');
+ else drawPad(z.hire.x,z.hire.y,'🧑‍🍳 Thuê phụ việc','ĐÃ TỐI ĐA 200','gold');
+}
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ const ox=W/2-cam.x,oy=H/2-cam.y;
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#7cc7ec');g.addColorStop(1,'#3d94cf');
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.save();ctx.translate(ox,oy);
+ ellipse(0,60,IRX+90,IRY+70,'#bfe6f7');ellipse(0,20,IRX,IRY,'#eaf7ff');ellipse(0,-10,IRX-130,IRY-110,'#ffffff');
+ for(const p of patches)if(inView(p.x,p.y,320))ellipse(p.x,p.y,p.rx,p.ry,'#dff2fd');
+ for(const t of trees){if(!inView(t.x,t.y,120))continue;
+   ctx.fillStyle='#7a4a21';ctx.fillRect(t.x-4*t.s,t.y,8*t.s,18*t.s);
+   ctx.fillStyle='#1e7a4f';for(let i=0;i<3;i++){ctx.beginPath();
+     ctx.moveTo(t.x-(26-i*5)*t.s,t.y+(4-i*20)*t.s);ctx.lineTo(t.x+(26-i*5)*t.s,t.y+(4-i*20)*t.s);ctx.lineTo(t.x,t.y-(34+i*20)*t.s);ctx.fill()}
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(t.x,t.y-72*t.s,7*t.s,0,6.29);ctx.fill()}
+ for(const pier of piers){if(!inView(pier.x,pier.y,240))continue;
+   ctx.fillStyle='#9a6a3b';for(let i=0;i<7;i++)rr(pier.x-58,pier.y-16+i*17,116,13,3,i%2?'#a97643':'#8f6134');
+   ctx.fillStyle='#6e4a26';ctx.fillRect(pier.x-62,pier.y-20,8,128);ctx.fillRect(pier.x+54,pier.y-20,8,128);
+   text('🎣 Cầu tàu câu cá',pier.x,pier.y-34,16,'#0b4a73')}
+ for(const sat of SATELLITES)drawSatellite(sat);
+ for(const z of zones)drawZone(z);
+ if(inView(ROD.x,ROD.y,220))drawPad(ROD.x,ROD.y,'🎣 Nâng cấp câu cá',
+   '🪙 '+Math.round(30*Math.pow(1.45,rodLvl()))+' (cấp '+rodLvl()+')','gold');
+ for(const a of crowdAgents){if(!inView(a.x,a.y,90))continue;
+   ellipse(a.x,a.y+11,11,4,'rgba(30,80,120,.22)');
+   rr(a.x-8,a.y-14,16,20,7,a.coat);
+   ctx.beginPath();ctx.arc(a.x,a.y-20,7,0,6.29);ctx.fillStyle='#ffd9b3';ctx.fill();
+   ctx.beginPath();ctx.arc(a.x,a.y-23,7,Math.PI,0);ctx.fillStyle=a.coat;ctx.fill()}
+ const ents=[];
+ for(const c of customers){if(!inView(c.x,c.y,140))continue;ents.push({y:c.y,f:()=>{
+   person(c.x,c.y,'#d63a2f',-1,c.walk,null,0,c.wait>45);
+   if(c.state!=='leave'){rr(c.x-30,c.y-92,60,34,12,'#fff');
+     ctx.beginPath();ctx.moveTo(c.x-6,c.y-58);ctx.lineTo(c.x+6,c.y-58);ctx.lineTo(c.x,c.y-48);ctx.fillStyle='#fff';ctx.fill();
+     text('🥫×'+c.need,c.x,c.y-68,17,c.wait>45?'#c00':'#123')}}})}
+ for(const h of helpers){if(!inView(h.x,h.y,140))continue;
+   ents.push({y:h.y,f:()=>person(h.x,h.y,'#2e9e5b',h.face,h.walk,h.cans?'🥫':'🐟',h.cans||h.fish,false)})}
+ ents.push({y:player.y,f:()=>{
+   person(player.x,player.y,'#2470c9',player.face,player.walk,player.cans?'🥫':'🐟',player.cans||player.fish,false);
+   text('⭐',player.x,player.y-58,15)}});
+ ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
+ for(const f of flyers)if(inView(f.x,f.y,80))text(f.icon,f.x,f.y,22);
+ ctx.restore();
+ // tuyet roi (toa do man hinh)
+ ctx.fillStyle='rgba(255,255,255,.92)';
+ for(const s of snow){s.y+=s.v*0.016;s.x+=Math.sin(time+s.ph)*0.0004;
+   if(s.y>1){s.y=0;s.x=Math.random()}
+   ctx.beginPath();ctx.arc(s.x*W,s.y*H,s.s,0,6.29);ctx.fill()}
+ // ban do nho
+ const mmR=Math.min(64,W*0.16),mmx=W/2,mmy=mmR+14;
+ ctx.beginPath();ctx.ellipse(mmx,mmy,mmR,mmR*IRY/IRX,0,0,6.29);
+ ctx.fillStyle='rgba(234,247,255,.88)';ctx.fill();ctx.strokeStyle='#0b5fa5';ctx.lineWidth=2;ctx.stroke();
+ for(const z of zones){const zx=mmx+z.x/IRX*mmR,zy=mmy+z.y/IRY*mmR*IRY/IRX;
+   ctx.beginPath();ctx.arc(zx,zy,z===AEON?7:(z.open?4:3),0,6.29);
+   ctx.fillStyle=z===AEON?'#ad1457':(z.open?'#e08a00':'#9db8c9');ctx.fill()}
+ ctx.beginPath();ctx.arc(mmx+player.x/IRX*mmR,mmy+player.y/IRY*mmR*IRY/IRX,5,0,6.29);
+ ctx.fillStyle='#2470c9';ctx.fill();ctx.strokeStyle='#fff';ctx.stroke();
+ if(toastT>0){ctx.font='800 17px sans-serif';const tw=ctx.measureText(toast).width;
+   rr(W/2-tw/2-16,mmR*2+34,tw+32,36,18,'rgba(10,40,70,.85)');
+   text(toast,W/2,mmR*2+58,17,'#fff')}
+ if(joy){ctx.beginPath();ctx.arc(joy.sx,joy.sy,52,0,6.29);ctx.fillStyle='rgba(255,255,255,.25)';ctx.fill();
+   ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2;ctx.stroke();
+   const dx=joy.x-joy.sx,dy=joy.y-joy.sy,d=Math.min(44,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);
+   ctx.beginPath();ctx.arc(joy.sx+Math.cos(a)*d,joy.sy+Math.sin(a)*d,24,0,6.29);ctx.fillStyle='rgba(255,255,255,.85)';ctx.fill()}
+}
+syncSave();resize();let last=performance.now();
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+setInterval(()=>{syncSave();save()},4000);
+</script></body></html>
