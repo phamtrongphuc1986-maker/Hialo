@@ -14,7 +14,6 @@ canvas{display:block;width:100%;touch-action:none}
 #bar{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:10px;padding:8px;z-index:5}
 .btn{pointer-events:auto;background:linear-gradient(#ffb300,#f57c00);border:2px solid #fff3;border-radius:14px;color:#fff;font-weight:900;font-size:20px;width:52px;height:44px;cursor:pointer}
 #bet{background:rgba(0,40,60,.8);border:2px solid #ffd54a;border-radius:14px;padding:8px 18px;font-weight:900;font-size:20px;color:#ffe082;min-width:130px;text-align:center}
-#gift{position:absolute;bottom:64px;right:8px;z-index:6;background:linear-gradient(#e91e63,#ad1457);border:2px solid #fff;border-radius:999px;color:#fff;font-weight:900;padding:10px 16px;cursor:pointer;display:none}
 #bossWarn{position:absolute;top:18%;left:0;right:0;text-align:center;z-index:7;display:none;pointer-events:none}
 #bossWarn div{display:inline-block;background:rgba(183,28,28,.92);border:3px solid #ffd54a;border-radius:16px;padding:14px 22px;font-size:26px;font-weight:900;animation:blink .5s infinite alternate}
 @keyframes blink{from{transform:scale(1)}to{transform:scale(1.07)}}
@@ -41,13 +40,12 @@ footer a{color:#80deea}footer h2{font-size:17px;margin:14px 0 4px;color:#ffe082}
 <div id="subhud"><span class="spill">🏁 Ải <span id="stage">1</span> · Lượt <span id="round">1</span>/6</span><span class="spill">⏱ <span id="timer">30</span>s</span><span class="spill" id="online">🔌 Đang nối bàn online…</span></div>
 <div id="durbar">🔧 Độ bền súng <span id="durtext"></span> <span id="shotcount" style="color:#b3e5fc"></span><div style="font-size:11px;font-weight:600;color:#cfd8dc">Cứ bắn 200 viên đạn tự giảm 1 độ bền súng</div><div id="durfill"><div id="durpct"></div></div></div>
 <div id="bossWarn"><div>⚠️ BOSS ĐÃ ĐẾN!<br>TIÊN CÁ VÀNG ✨<br><span style="font-size:16px">Máu cực trâu — cả bàn cùng bắn, bắn vào đuôi ×1,5 sát thương!</span></div></div>
-<button id="gift">🎁 Nhận 50.000 xu miễn phí</button>
 <div id="bar"><button class="btn" id="minus">−</button><div id="bet">Đạn 10 xu</div><button class="btn" id="plus">+</button><button class="sbtn" id="repair">🔧 Sửa</button><button class="sbtn" id="resetGame" style="background:linear-gradient(#78909c,#455a64)">↺ Chơi lại</button><button class="sbtn" id="accountBtn" style="background:linear-gradient(#00897b,#00695c)">👤 Tài khoản</button><button class="sbtn" id="topup" style="background:linear-gradient(#e91e63,#ad1457)">💳 Nạp xu</button></div>
 <div id="modal"><div class="box" id="modalbox"></div></div>
 </div>
 <footer>
 <h2>Bắn Cá Cát Bà</h2>
-<p>Game bắn cá giải trí: chạm hoặc giữ để pháo rồng bắn đạn nối tiếp, đạn chạm thành nảy lại, trúng quái nổ pháo hoa. Quái càng to càng trâu, cần nhiều phát đạn; đạn lớn sát thương cao hơn nhưng không hạ quái to trong một phát. Boss Tiên Cá Vàng rất trâu và bơi nhanh, bắn vào đuôi sát thương gấp 3. Cứ bắn 200 viên đạn súng tự giảm 1 độ bền; sửa chữa 1 độ bền = 1 xu. Xu rơi cố định theo loại quái: bé 10, trung 30, lớn 200, lớn nữa 500, boss tiểu 3.000, boss đại 10.000 xu, không nhân theo mức đạn. Xu dùng để chơi và sửa súng trong game. Nạp xu qua SePay: 1.000 VND = 1 xu, nạp tối thiểu 10.000 VND. Chỉ nạp vào chơi giải trí — KHÔNG rút tiền, KHÔNG đổi thưởng, KHÔNG chuyển nhượng. Người chơi từ 18 tuổi.</p>
+<p>Game bắn cá giải trí: chạm hoặc giữ để pháo rồng bắn đạn nối tiếp, đạn chạm thành nảy lại, trúng quái nổ pháo hoa. Quái càng to càng trâu, cần nhiều phát đạn; đạn lớn sát thương cao hơn nhưng không hạ quái to trong một phát. Boss Tiên Cá Vàng rất trâu và bơi nhanh, bắn vào đuôi sát thương gấp 3. Cứ bắn 200 viên đạn súng tự giảm 1 độ bền; sửa chữa 1 độ bền = 1 xu. Xu rơi cố định theo loại quái: bé 15, trung 50, lớn 350, lớn nữa 900, boss tiểu 3.000, boss đại 10.000 xu, không nhân theo mức đạn. Đăng ký tài khoản lần đầu và xác thực SMS OTP thành công được tặng 50.000 xu, chỉ 1 lần duy nhất cho mỗi số điện thoại; chưa tạo tài khoản hoặc chưa xác thực OTP thì không chơi được. Xu dùng để chơi và sửa súng trong game. Nạp xu qua SePay: 1.000 VND = 1 xu, nạp tối thiểu 10.000 VND. Chỉ nạp vào chơi giải trí — KHÔNG rút tiền, KHÔNG đổi thưởng, KHÔNG chuyển nhượng. Người chơi từ 18 tuổi.</p>
 <div class="dl"><a href="https://gia.hialo.vn/tai-app/Ban-Ca-Cat-Ba.apk">⬇ Tải APK Android</a><a href="https://banca.hialo.vn">▶ Chơi trên web (iOS)</a></div>
 <p><a href="#gioi-thieu">Giới thiệu</a> · <a href="#dieu-khoan">Điều khoản</a> · <a href="#bao-mat">Chính sách bảo mật</a> · <a href="#nguyen-tac">Nguyên tắc người dùng</a> · <a href="#lien-he">Liên hệ</a></p>
 <h2 id="gioi-thieu">Giới thiệu</h2><p>Bắn Cá Cát Bà là trò chơi giải trí vẽ tay bằng canvas, lấy cảm hứng biển Cát Bà, Hải Phòng.</p>
@@ -62,15 +60,16 @@ footer a{color:#80deea}footer h2{font-size:17px;margin:14px 0 4px;color:#ffe082}
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 let W,H;function rs(){W=cv.width=Math.min(innerWidth,520);H=cv.height=Math.min((innerHeight-60)*0.92,860)}rs();addEventListener('resize',rs);
 const BETS=[10,50,100,150,500,1000,5000];let bi=+(localStorage.bccb_bi||0);
-let coins=+(localStorage.bccb_coins??200000),lv=+(localStorage.bccb_lv||1),caught=+(localStorage.bccb_caught||0);
+let coins=+(localStorage.bccb_coins||0),lv=+(localStorage.bccb_lv||1),caught=+(localStorage.bccb_caught||0);
 const $=id=>document.getElementById(id);
 let authToken=localStorage.bccb_token||'',displayName=localStorage.bccb_display||'',usernameAcc=localStorage.bccb_user||'';
+let authOk=false,pendingToken='',pendingUser=''; // chưa xác thực tài khoản đã kích hoạt OTP thì khóa toàn bộ game
 let device=localStorage.bccb_device;if(!device){device='d'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.bccb_device=device}
 let dur={};try{dur=JSON.parse(localStorage.bccb_dur||'{}')}catch(e){}BETS.forEach(b=>{if(dur[b]==null)dur[b]=b});
 let stage=+(localStorage.bccb_stage||1),round=+(localStorage.bccb_round||1),roundLeft=30,phase='play',bossSpawned=false,shotsSinceWear=+(localStorage.bccb_shots||0);
 function wearGun(why){const bet=BETS[bi];shotsSinceWear=0;playSecs=0;if(dur[bet]>0){dur[bet]--;texts.push({x:W/2,y:H*.68,t:'🔧 '+why+': độ bền '+dur[bet]+'/'+bet,l:1.6,c:'#ffcc80'})}save();syncServer()}
 let coinDrops=[],seats=[],mySeat=-1,ws=null,onlineFish=null,serverBoss=null,remoteShots=[];
-const DROP=[10,10,30,30,30,200,200,500,500,500]; // xu rơi CỐ ĐỊNH: bé 10, trung 30, lớn 200, lớn nữa 500 - KHÔNG nhân theo mức đạn
+const DROP=[15,15,50,50,50,350,350,900,900,900]; // xu rơi CỐ ĐỊNH: bé 15, trung 50, lớn 350, lớn nữa 900 - KHÔNG nhân theo mức đạn
 function dropOf(t,bet){return DROP[t]}
 function save(){localStorage.bccb_coins=coins;localStorage.bccb_lv=lv;localStorage.bccb_bi=bi;localStorage.bccb_caught=caught;
  localStorage.bccb_dur=JSON.stringify(dur);localStorage.bccb_stage=stage;localStorage.bccb_round=round;localStorage.bccb_shots=shotsSinceWear;
@@ -78,21 +77,23 @@ function save(){localStorage.bccb_coins=coins;localStorage.bccb_lv=lv;localStora
  $('durpct').style.width=Math.max(0,dur[bet]/bet*100)+'%';
  $('stage').textContent=stage;$('round').textContent=round;$('timer').textContent=Math.ceil(roundLeft);
  $('coins').textContent=coins.toLocaleString('vi');$('lv').textContent=lv;$('bet').textContent='Đạn '+BETS[bi].toLocaleString('vi')+' xu';
- $('gift').style.display=coins<BETS[bi]?'block':'none'}
-$('plus').onclick=()=>{bi=Math.min(BETS.length-1,bi+1);save()};$('minus').onclick=()=>{bi=Math.max(0,bi-1);save()};
-$('gift').onclick=()=>{coins+=50000;save();burst(W/2,H-140,'#ffd54a',40)};
+}
+function maxBetIdx(){return lv>=12?6:lv>=6?5:lv>=3?4:2} // đạn 500 mở Lv3, 1.000 mở Lv6, 5.000 mở Lv12 - người mới không cháy xu tặng
+$('plus').onclick=()=>{if(!authOk)return showLogin();const nx=Math.min(BETS.length-1,bi+1);
+ if(nx>maxBetIdx()){texts.push({x:W/2,y:H*.55,t:'🔒 Đạn '+BETS[nx].toLocaleString('vi')+' xu mở ở Lv'+(nx===4?3:nx===5?6:12),l:1.8,c:'#ffcc80'});return}
+ bi=nx;save()};$('minus').onclick=()=>{bi=Math.max(0,bi-1);save()};
 let AC;function beep(f,d,t='square',v=.05){try{AC=AC||new(window.AudioContext||webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 const TYPES=[
- {n:'Cá nhỏ',e:'🐟',s:26,sp:1.9,mult:10,hp:30},
- {n:'Cá nhiệt đới',e:'🐠',s:32,sp:1.7,mult:10,hp:40},
- {n:'Cá ngựa',e:'🦄',s:34,sp:1.1,mult:30,hp:100},
- {n:'Sứa',e:'🪼',s:40,sp:1.0,mult:30,hp:130},
- {n:'Bạch tuộc',e:'🐙',s:46,sp:1.1,mult:30,hp:170},
- {n:'Cua',e:'🦀',s:44,sp:1.3,mult:200,hp:700},
- {n:'Rùa',e:'🐢',s:54,sp:.9,mult:200,hp:800},
- {n:'Cá mập',e:'🦈',s:74,sp:1.6,mult:500,hp:1700},
- {n:'Cá voi',e:'🐳',s:88,sp:.85,mult:500,hp:2000},
- {n:'Cá vàng lớn',e:'🐡',s:60,sp:1.0,mult:500,hp:2400},
+ {n:'Cá nhỏ',e:'🐟',s:26,sp:1.9,mult:15,hp:26},
+ {n:'Cá nhiệt đới',e:'🐠',s:32,sp:1.7,mult:15,hp:34},
+ {n:'Cá ngựa',e:'🦄',s:34,sp:1.1,mult:50,hp:85},
+ {n:'Sứa',e:'🪼',s:40,sp:1.0,mult:50,hp:110},
+ {n:'Bạch tuộc',e:'🐙',s:46,sp:1.1,mult:50,hp:145},
+ {n:'Cua',e:'🦀',s:44,sp:1.3,mult:350,hp:595},
+ {n:'Rùa',e:'🐢',s:54,sp:.9,mult:350,hp:680},
+ {n:'Cá mập',e:'🦈',s:74,sp:1.6,mult:900,hp:1445},
+ {n:'Cá voi',e:'🐳',s:88,sp:.85,mult:900,hp:1700},
+ {n:'Cá vàng lớn',e:'🐡',s:60,sp:1.0,mult:900,hp:2040},
 ];
 const BOSS_HP=500000,BOSS_BIG_HP=3000000; // boss tiểu 500.000 máu, boss đại 3.000.000 máu
 function dmgOf(bet){return bet*2} // sát thương = mức đạn x2: 10->20, 50->100, 100->200, 150->300, 500->1.000, 1.000->2.000, 5.000->10.000
@@ -111,7 +112,7 @@ function firework(x,y,big){const n=big?90:42;for(let i=0;i<n;i++){const a=Math.r
  parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,l:1,c:FW[i%FW.length],r:1.8+Math.random()*3.2,fw:1})}
  parts.push({x,y,vx:0,vy:0,l:1,c:'#ffffff',r:big?26:16,ring:1})}
 function cannonPos(){return{x:W/2,y:H-58}}
-function shoot(x,y){const bet=BETS[bi];
+function shoot(x,y){if(!authOk){showLogin();return false}if(bi>maxBetIdx())bi=maxBetIdx();const bet=BETS[bi];
  if(dur[bet]<=0){texts.push({x:W/2,y:H*.62,t:'🔧 Súng hỏng! Bấm Sửa chữa',l:1.2,c:'#ffab91'});firing=false;save();return false}
  if(coins<bet){save();return false}coins-=bet;shotsSinceWear++;if(shotsSinceWear>=200)wearGun('Bắn đủ 200 viên đạn');const c=cannonPos();
  if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'shot',x:x/W,y:y/H,bet}));
@@ -202,20 +203,20 @@ function drawCoinDrops(){coinDrops=coinDrops.filter(c=>{c.t+=1/60;
  ctx.beginPath();ctx.arc(c.x,c.y,10,0,7);ctx.fill();ctx.restore();return true})}
 function showModal(html){$('modalbox').innerHTML=html;$('modal').style.display='flex'}
 function hideModal(){$('modal').style.display='none'}
-$('modal').addEventListener('click',e=>{if(e.target.id==='modal')hideModal()});
-$('repair').onclick=()=>{const bet=BETS[bi],missing=bet-dur[bet],cost=missing; // 1 độ bền = 1 xu
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&authOk)hideModal()}); // chưa đăng nhập kích hoạt: không đóng được màn hình chặn
+$('repair').onclick=()=>{if(!authOk)return showLogin();const bet=BETS[bi],missing=bet-dur[bet],cost=missing; // 1 độ bền = 1 xu
  if(missing<=0){showModal('<h3>🔧 Súng còn tốt</h3><p>Độ bền '+dur[bet]+'/'+bet+', chưa cần sửa.</p><br><button class="sbtn" onclick="hideModal()">Đóng</button>');return}
  showModal('<h3>🔧 Sửa chữa súng đạn '+bet.toLocaleString('vi')+' xu</h3><p>Độ bền hiện tại: <b>'+dur[bet]+'/'+bet+'</b><br>Thiếu '+missing+' độ bền × 1 xu = <b>'+cost.toLocaleString('vi')+' xu</b><br>Xu hiện có: '+Math.floor(coins).toLocaleString('vi')+'</p><br>'+
  (coins>=cost?'<button class="sbtn" id="doRepair">Sửa ngay '+cost.toLocaleString('vi')+' xu</button>':'<p style="color:#c62828;font-weight:800">Không đủ xu, hãy nạp xu.</p><button class="sbtn" id="goTopup">💳 Nạp xu</button>')+
  ' <button class="sbtn" style="background:#78909c" onclick="hideModal()">Hủy</button>');
  const dr=$('doRepair');if(dr)dr.onclick=()=>{coins-=cost;dur[bet]=bet;save();syncServer();hideModal();burst(W/2,H-160,'#69f0ae',36);beep(990,.2,'sine',.06)};
  const gt=$('goTopup');if(gt)gt.onclick=()=>$('topup').click()};
-function applyReset(){coins=50000;lv=1;caught=0;bi=0;stage=1;round=1;shotsSinceWear=0;BETS.forEach(b=>dur[b]=b);coinDrops=[];save()}
-$('resetGame').onclick=()=>{showModal('<h3>↺ Chơi lại từ đầu?</h3><p>Toàn bộ xu sẽ bị trừ sạch, chỉ giữ lại <b>50.000 xu</b>, về <b>Lv1</b>, độ bền súng đầy. Không khôi phục được.</p><br><button class="sbtn" id="resetStep1" style="background:linear-gradient(#e53935,#b71c1c)">Tôi hiểu, tiếp tục</button> <button class="sbtn" style="background:#78909c" onclick="hideModal()">Hủy</button>');
- $('resetStep1').onclick=()=>{showModal('<h3>⚠️ Xác nhận lần 2</h3><p>Chắc chắn chơi lại từ đầu với <b>50.000 xu · Lv1</b>?</p><br><button class="sbtn" id="resetStep2" style="background:linear-gradient(#e53935,#b71c1c)">Chắc chắn, chơi lại</button> <button class="sbtn" style="background:#78909c" onclick="hideModal()">Hủy</button>');
+function applyReset(){coins=0;lv=1;caught=0;bi=0;stage=1;round=1;shotsSinceWear=0;BETS.forEach(b=>dur[b]=b);coinDrops=[];save()}
+$('resetGame').onclick=()=>{if(!authOk)return showLogin();showModal('<h3>↺ Chơi lại từ đầu?</h3><p>Toàn bộ xu sẽ bị trừ sạch về <b>0 xu</b>, về <b>Lv1</b>, độ bền súng đầy. <b>Không nhận lại 50.000 xu tặng</b> (quà chỉ tặng 1 lần khi đăng ký kích hoạt OTP). Không khôi phục được.</p><br><button class="sbtn" id="resetStep1" style="background:linear-gradient(#e53935,#b71c1c)">Tôi hiểu, tiếp tục</button> <button class="sbtn" style="background:#78909c" onclick="hideModal()">Hủy</button>');
+ $('resetStep1').onclick=()=>{showModal('<h3>⚠️ Xác nhận lần 2</h3><p>Chắc chắn chơi lại từ đầu với <b>0 xu · Lv1</b>?</p><br><button class="sbtn" id="resetStep2" style="background:linear-gradient(#e53935,#b71c1c)">Chắc chắn, chơi lại</button> <button class="sbtn" style="background:#78909c" onclick="hideModal()">Hủy</button>');
   $('resetStep2').onclick=async()=>{try{await fetch('/api/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device,token:authToken})})}catch(e){}
-   applyReset();hideModal();texts.push({x:W/2,y:H*.35,t:'↺ Đã chơi lại: 50.000 xu · Lv1',l:2.5,c:'#ffe082'});burst(W/2,H/2,'#ffd54a',50)}}};
-$('topup').onclick=()=>{showModal('<h3>💳 Nạp xu SePay</h3><p><b>1.000 VND = 1 xu</b> · Nạp tối thiểu <b>10.000 VND</b> (10 xu)<br>Xu chỉ dùng chơi/sửa súng trong game.<br><b>Không rút tiền, không đổi thưởng.</b> Người chơi 18+.</p>'+
+   applyReset();hideModal();texts.push({x:W/2,y:H*.35,t:'↺ Đã chơi lại: 0 xu · Lv1',l:2.5,c:'#ffe082'});burst(W/2,H/2,'#ffd54a',50)}}};
+$('topup').onclick=()=>{if(!authOk)return showLogin();showModal('<h3>💳 Nạp xu SePay</h3><p><b>1.000 VND = 1 xu</b> · Nạp tối thiểu <b>10.000 VND</b> (10 xu)<br>Xu chỉ dùng chơi/sửa súng trong game.<br><b>Không rút tiền, không đổi thưởng.</b> Người chơi 18+.</p>'+
  '<input id="amt" type="number" min="10000" step="1000" value="50000"><div id="qrbox"></div>'+
  '<button class="sbtn" id="doOrder">Tạo mã QR nạp</button> <button class="sbtn" style="background:#78909c" onclick="hideModal()">Đóng</button>');
  $('doOrder').onclick=async()=>{const amount=+$('amt').value;
@@ -229,19 +230,23 @@ $('topup').onclick=()=>{showModal('<h3>💳 Nạp xu SePay</h3><p><b>1.000 VND =
      $('qrbox').innerHTML='<h3 style="color:#2e7d32">✅ Nạp thành công +'+d.xu+' xu</h3><p>Xu hiện có: '+coins.toLocaleString('vi')+'</p>'}}catch(e){}},3000);
    setTimeout(()=>clearInterval(iv),600000);
   }catch(e){$('qrbox').innerHTML='<p style="color:#c62828">Lỗi kết nối máy chủ nạp, thử lại sau.</p>'}}};
-async function syncServer(){try{const r=await fetch('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},
- body:JSON.stringify({device,token:authToken,coins:Math.floor(coins),dur,lv})});const d=await r.json();
- if(d.ok&&d.forceReset){applyReset();try{await fetch('/api/reset-ack',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device,token:authToken})})}catch(e){}}else if(d.ok&&d.coins>coins){coins=d.coins;save()}}catch(e){}}
+async function syncServer(){if(!authOk)return;try{const r=await fetch('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({token:authToken,coins:Math.floor(coins),dur,lv})});const d=await r.json();
+ if(d.ok&&d.coins>coins){coins=d.coins;save()}
+ if(!d.ok&&r.status===401){authOk=false;showLogin('Phiên đăng nhập hết hạn, đăng nhập lại nhé.')}}catch(e){}}
 syncServer();setInterval(syncServer,20000);
 
 // ===== Tài khoản: đăng ký OTP SMS / đăng nhập / quên mật khẩu =====
 const inp='style="width:92%;padding:11px;margin:5px 0;border-radius:10px;border:2px solid #4fc3f7;font-size:16px"';
 async function apiAuth(path,data){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return r.json()}
-function applyAccount(d){authToken=d.token;usernameAcc=d.username;displayName=d.display;
+function applyAccount(d){authToken=d.token;usernameAcc=d.username;displayName=d.display;authOk=true;pendingToken='';
  localStorage.bccb_token=authToken;localStorage.bccb_user=usernameAcc;localStorage.bccb_display=displayName;
- if(typeof d.coins==='number')coins=d.coins;if(d.lv)lv=d.lv;if(d.dur)dur=d.dur;save();hideModal();
- if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'join',name:displayName.slice(0,12),bet:BETS[bi]}))}
-function showLogin(msg){showModal('<h3>🎣 Bắn Cá Cát Bà</h3><p>'+(msg||'Đăng nhập để chơi, xu và cấp độ gắn theo tài khoản.')+'</p>'+
+ if(typeof d.coins==='number')coins=d.coins;if(d.lv)lv=d.lv;if(d.dur)dur=d.dur;
+ if(bi>maxBetIdx())bi=maxBetIdx();save();hideModal();
+ if(d.gifted)texts.push({x:W/2,y:H*.35,t:'🎁 Tặng 50.000 xu kích hoạt tài khoản!',l:3,c:'#ffe082'});
+ if(!ws||ws.readyState>1)connectWS();
+ else if(ws.readyState===1)ws.send(JSON.stringify({type:'join',token:authToken,bet:BETS[bi]}))}
+function showLogin(msg){showModal('<h3>🎣 Bắn Cá Cát Bà</h3><p>'+(msg||'Cần tài khoản đã xác thực SMS OTP mới chơi được. Đăng ký lần đầu, kích hoạt OTP xong tặng 50.000 xu (chỉ 1 lần).')+'</p>'+
  '<input id="au_user" placeholder="Tên đăng nhập" autocomplete="username" '+inp+'>'+
  '<input id="au_pass" type="password" placeholder="Mật khẩu" autocomplete="current-password" '+inp+'>'+
  '<p id="au_err" style="color:#c62828;font-weight:700"></p>'+
@@ -249,21 +254,21 @@ function showLogin(msg){showModal('<h3>🎣 Bắn Cá Cát Bà</h3><p>'+(msg||'�
  '<button class="sbtn" id="au_goReg" style="background:linear-gradient(#fb8c00,#ef6c00);width:92%">Tạo tài khoản mới</button><br><br>'+
  '<button class="sbtn" id="au_goForgot" style="background:#78909c;width:92%">Quên mật khẩu</button>');
  $('au_login').onclick=async()=>{const d=await apiAuth('/api/auth/login',{username:$('au_user').value.trim(),password:$('au_pass').value});
-  if(d.ok)applyAccount(d);else if(d.needOtp)showOtp($('au_user').value.trim());else $('au_err').textContent=d.msg||'Đăng nhập thất bại'};
+  if(d.ok)applyAccount(d);else if(d.needOtp){pendingToken=d.token||'';showOtp($('au_user').value.trim(),d)}else $('au_err').textContent=d.msg||'Đăng nhập thất bại'};
  $('au_goReg').onclick=()=>showRegister();$('au_goForgot').onclick=()=>showForgot()}
 function showRegister(){showModal('<h3>📝 Tạo tài khoản</h3>'+
  '<input id="au_user" placeholder="Tên đăng nhập (chữ không dấu, 3–24 ký tự)" '+inp+'>'+
  '<input id="au_display" placeholder="Tên hiển thị trong game (tối đa 12 ký tự, viết có dấu được)" maxlength="12" '+inp+'>'+
  '<input id="au_phone" placeholder="Số điện thoại (vd 0979432768)" inputmode="tel" '+inp+'>'+
  '<input id="au_pass" type="password" placeholder="Mật khẩu (tối thiểu 6 ký tự)" '+inp+'>'+
- '<p style="font-size:13px">Mã OTP 6 số sẽ gửi tới số điện thoại để xác thực. 1 số điện thoại chỉ đăng ký 1 tài khoản.</p>'+
+ '<p style="font-size:13px">Mã OTP 6 số sẽ gửi tới số điện thoại để xác thực. 1 số điện thoại chỉ đăng ký 1 tài khoản. Kích hoạt OTP xong tặng <b>50.000 xu</b>, chỉ 1 lần duy nhất.</p>'+
  '<p id="au_err" style="color:#c62828;font-weight:700"></p>'+
  '<button class="sbtn" id="au_reg" style="width:92%">Đăng ký, gửi mã OTP</button><br><br>'+
  '<button class="sbtn" style="background:#78909c;width:92%" onclick="showLogin()">Đã có tài khoản</button>');
  $('au_reg').onclick=async()=>{const u=$('au_user').value.trim();
   const d=await apiAuth('/api/auth/register',{username:u,display:$('au_display').value.trim()||u.slice(0,12),
-   phone:$('au_phone').value.trim(),password:$('au_pass').value,device});
-  if(d.ok)showOtp(u,d);else $('au_err').textContent=d.msg||'Đăng ký thất bại'}}
+   phone:$('au_phone').value.trim(),password:$('au_pass').value});
+  if(d.ok){pendingToken=d.token||'';showOtp(u,d)}else $('au_err').textContent=d.msg||'Đăng ký thất bại'}}
 function showOtp(u,info){showModal('<h3>📱 Xác thực số điện thoại</h3>'+
  '<p>'+((info&&info.msg)||'Nhập mã OTP 6 số đã gửi tới số điện thoại của bạn.')+'<br>Mã có hiệu lực 5 phút.</p>'+
  '<input id="au_otp" placeholder="Mã OTP 6 số" inputmode="numeric" maxlength="6" '+inp+'>'+
@@ -274,7 +279,7 @@ function showOtp(u,info){showModal('<h3>📱 Xác thực số điện thoại</h
  '<button class="sbtn" id="au_resend" style="background:#78909c;width:92%">Gửi lại mã OTP</button>');
  $('au_verify').onclick=async()=>{const d=await apiAuth('/api/auth/verify-otp',{username:u,code:$('au_otp').value.trim()});
   if(d.ok)applyAccount(d);else $('au_err').textContent=d.msg||'Mã không đúng'};
- $('au_checkMo').onclick=async()=>{const d=await apiAuth('/api/auth/status',{username:u});
+ $('au_checkMo').onclick=async()=>{const d=await apiAuth('/api/auth/status',{username:u,token:pendingToken});
   if(d.ok&&d.active)applyAccount(d);else $('au_err').textContent='Chưa thấy SMS kích hoạt, chờ vài giây rồi bấm lại.'};
  $('au_resend').onclick=async()=>{const d=await apiAuth('/api/auth/resend-otp',{username:u});
   if(d.ok)showOtp(u,d);else $('au_err').textContent=d.msg||'Chưa gửi lại được'}}
@@ -294,18 +299,18 @@ function showForgot(){showModal('<h3>🔑 Quên mật khẩu</h3>'+
    '<button class="sbtn" id="au_reset" style="width:92%">Đặt lại mật khẩu</button>');
   $('au_reset').onclick=async()=>{const d2=await apiAuth('/api/auth/reset-password',{username:u,code:$('au_otp').value.trim(),password:$('au_pass').value});
    if(d2.ok)showLogin('Đã đặt lại mật khẩu, đăng nhập bằng mật khẩu mới nhé.');else $('au_err').textContent=d2.msg||'Không đặt lại được'}}}
-$('accountBtn').onclick=()=>{if(authToken){showModal('<h3>👤 '+displayName+'</h3><p>Tên đăng nhập: <b>'+usernameAcc+'</b><br>Xu: '+Math.floor(coins).toLocaleString('vi')+' · Lv'+lv+'</p><br><button class="sbtn" id="au_logout" style="background:linear-gradient(#e53935,#b71c1c)">Đăng xuất</button> <button class="sbtn" style="background:#78909c" onclick="hideModal()">Đóng</button>');
-  $('au_logout').onclick=()=>{authToken='';localStorage.removeItem('bccb_token');showLogin('Đã đăng xuất.')}}else showLogin()};
-if(!authToken)setTimeout(()=>showLogin(),600);
-else apiAuth('/api/auth/me',{token:authToken}).then(d=>{if(d.ok){displayName=d.display;usernameAcc=d.username;
- localStorage.bccb_display=displayName;localStorage.bccb_user=usernameAcc;
- if(d.coins>coins)coins=d.coins;lv=Math.max(lv,d.lv||1);save()}else{authToken='';localStorage.removeItem('bccb_token');showLogin('Phiên đăng nhập hết hạn, đăng nhập lại nhé.')}}).catch(()=>{});
+$('accountBtn').onclick=()=>{if(authOk){showModal('<h3>👤 '+displayName+'</h3><p>Tên đăng nhập: <b>'+usernameAcc+'</b><br>Xu: '+Math.floor(coins).toLocaleString('vi')+' · Lv'+lv+'</p><br><button class="sbtn" id="au_logout" style="background:linear-gradient(#e53935,#b71c1c)">Đăng xuất</button> <button class="sbtn" style="background:#78909c" onclick="hideModal()">Đóng</button>');
+  $('au_logout').onclick=()=>{authToken='';authOk=false;localStorage.removeItem('bccb_token');if(ws)try{ws.close()}catch(e){}coins=0;save();showLogin('Đã đăng xuất.')}}else showLogin()};
+showLogin();
+if(authToken)apiAuth('/api/auth/me',{token:authToken}).then(d=>{if(d.ok)applyAccount(Object.assign(d,{token:authToken}));
+ else{authToken='';localStorage.removeItem('bccb_token');showLogin('Phiên đăng nhập hết hạn, đăng nhập lại nhé.')}}).catch(()=>showLogin('Chưa nối được máy chủ, kiểm tra mạng rồi tải lại trang.'));
 
 // ===== Bàn online 6 người =====
 function seatPos(seat){const pos=[[.5,.93],[.14,.93],[.86,.93],[.07,.55],[.93,.55],[.5,.07]];const p=pos[seat%6];return{x:p[0]*W,y:p[1]*H}}
 function connectWS(){try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws')}catch(e){return}
- ws.onopen=()=>{ws.send(JSON.stringify({type:'join',name:(displayName||'Người chơi').slice(0,12),bet:BETS[bi]}))};
+ ws.onopen=()=>{ws.send(JSON.stringify({type:'join',token:authToken,bet:BETS[bi]}))};
  ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
+  if(m.type==='authRequired'){authOk=false;showLogin(m.msg);try{ws.close()}catch(e){}return}
   if(m.type==='joined'){mySeat=m.seat;$('online').textContent='👥 Bàn '+m.room+' · Ghế '+(m.seat+1)+'/6'}
   if(m.type==='state'){seats=m.seats;stage=m.stage;round=m.round;roundLeft=m.left;
    onlineFish=m.fish;serverBoss=m.boss;phase=m.phase||'play';
@@ -331,9 +336,8 @@ function connectWS(){try{ws=new WebSocket((location.protocol==='https:'?'wss://'
    else texts.push({x:W/2,y:H*.3,t:'🎉 Bàn đã hạ boss! (+'+win.toLocaleString('vi')+' xu cho người hạ)',l:2,c:'#ffe082'});
    boss=null}
  };
- ws.onclose=()=>{$('online').textContent='🔌 Mất kết nối bàn online, đang nối lại…';setTimeout(connectWS,4000)};
+ ws.onclose=()=>{mySeat=-1;if(authOk){$('online').textContent='🔌 Mất kết nối bàn online, đang nối lại…';setTimeout(()=>{if(authOk)connectWS()},4000)}};
  ws.onerror=()=>{try{ws.close()}catch(e){}}}
-connectWS();
 function drawSeats(){seats.forEach(s=>{if(s.seat===mySeat)return;const p=seatPos(s.seat);
  ctx.save();ctx.translate(p.x,p.y);ctx.font='30px serif';ctx.textAlign='center';ctx.fillText('🐲',0,0);
  ctx.fillStyle='rgba(0,40,60,.78)';const w=ctx.measureText(s.name).width+58;
