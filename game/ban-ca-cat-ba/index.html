@@ -28,13 +28,13 @@ footer a{color:#80deea}footer h2{font-size:17px;margin:14px 0 4px;color:#ffe082}
 <div id="wrap">
 <canvas id="cv"></canvas>
 <div id="hud"><div class="pill">🪙 <span id="coins">0</span></div><div class="pill">⭐ Lv <span id="lv">1</span></div></div>
-<div id="bossWarn"><div>⚠️ BOSS ĐÃ ĐẾN!<br>TIÊN CÁ VÀNG ✨<br><span style="font-size:16px">Mẹo: bắn vào đuôi dễ bắt hơn!</span></div></div>
+<div id="bossWarn"><div>⚠️ BOSS ĐÃ ĐẾN!<br>TIÊN CÁ VÀNG ✨<br><span style="font-size:16px">Rất trâu, bơi nhanh — bắn vào đuôi ×3 sát thương!</span></div></div>
 <button id="gift">🎁 Nhận 50.000 xu miễn phí</button>
 <div id="bar"><button class="btn" id="minus">−</button><div id="bet">Đạn 10 xu</div><button class="btn" id="plus">+</button></div>
 </div>
 <footer>
 <h2>Bắn Cá Cát Bà</h2>
-<p>Game bắn cá giải trí: chạm vào cá để pháo rồng bắn lưới. Bắt cá cộng xu, đạn càng lớn lưới càng mạnh và thưởng càng cao. Boss Tiên Cá Vàng xuất hiện định kỳ, bắn vào đuôi dễ bắt hơn. Xu trong game là xu ảo giải trí, tặng miễn phí, không nạp tiền thật, không rút hay đổi thưởng.</p>
+<p>Game bắn cá giải trí: chạm hoặc giữ để pháo rồng bắn đạn nối tiếp, đạn chạm thành nảy lại, trúng quái nổ pháo hoa. Quái càng to càng trâu, cần nhiều phát đạn; đạn lớn sát thương cao hơn nhưng không hạ quái to trong một phát. Boss Tiên Cá Vàng rất trâu và bơi nhanh, bắn vào đuôi sát thương gấp 3. Xu trong game là xu ảo giải trí, tặng miễn phí, không nạp tiền thật, không rút hay đổi thưởng.</p>
 <div class="dl"><a href="https://gia.hialo.vn/tai-app/Ban-Ca-Cat-Ba.apk">⬇ Tải APK Android</a><a href="https://banca.hialo.vn">▶ Chơi trên web (iOS)</a></div>
 <p><a href="#gioi-thieu">Giới thiệu</a> · <a href="#dieu-khoan">Điều khoản</a> · <a href="#bao-mat">Chính sách bảo mật</a> · <a href="#nguyen-tac">Nguyên tắc người dùng</a> · <a href="#lien-he">Liên hệ</a></p>
 <h2 id="gioi-thieu">Giới thiệu</h2><p>Bắn Cá Cát Bà là trò chơi giải trí vẽ tay bằng canvas, lấy cảm hứng biển Cát Bà, Hải Phòng.</p>
@@ -58,55 +58,77 @@ $('plus').onclick=()=>{bi=Math.min(BETS.length-1,bi+1);save()};$('minus').onclic
 $('gift').onclick=()=>{coins+=50000;save();burst(W/2,H-140,'#ffd54a',40)};
 let AC;function beep(f,d,t='square',v=.05){try{AC=AC||new(window.AudioContext||webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 const TYPES=[
- {n:'Cá nhỏ',e:'🐟',s:26,sp:1.6,mult:2,p:.55},
- {n:'Cá nhiệt đới',e:'🐠',s:32,sp:1.4,mult:3,p:.45},
- {n:'Cá ngựa',e:'🦄',s:34,sp:.9,mult:5,p:.36,emoji:'🪸'},
- {n:'Sứa',e:'🪼',s:40,sp:.8,mult:6,p:.32},
- {n:'Bạch tuộc',e:'🐙',s:46,sp:.9,mult:8,p:.27},
- {n:'Cua',e:'🦀',s:44,sp:1.0,mult:10,p:.23},
- {n:'Rùa',e:'🐢',s:54,sp:.7,mult:15,p:.18},
- {n:'Cá mập',e:'🦈',s:74,sp:1.2,mult:25,p:.12},
- {n:'Cá voi',e:'🐳',s:88,sp:.6,mult:40,p:.08},
- {n:'Cá vàng lớn',e:'🐡',s:60,sp:.8,mult:60,p:.06},
+ {n:'Cá nhỏ',e:'🐟',s:26,sp:1.9,mult:2,hp:1},
+ {n:'Cá nhiệt đới',e:'🐠',s:32,sp:1.7,mult:4,hp:3},
+ {n:'Cá ngựa',e:'🦄',s:34,sp:1.1,mult:8,hp:6},
+ {n:'Sứa',e:'🪼',s:40,sp:1.0,mult:11,hp:9},
+ {n:'Bạch tuộc',e:'🐙',s:46,sp:1.1,mult:16,hp:14},
+ {n:'Cua',e:'🦀',s:44,sp:1.3,mult:20,hp:18},
+ {n:'Rùa',e:'🐢',s:54,sp:.9,mult:34,hp:32},
+ {n:'Cá mập',e:'🦈',s:74,sp:1.6,mult:62,hp:58},
+ {n:'Cá voi',e:'🐳',s:88,sp:.85,mult:105,hp:100},
+ {n:'Cá vàng lớn',e:'🐡',s:60,sp:1.0,mult:160,hp:150},
 ];
+const BOSS_HP=650;
+function dmgOf(bet){return Math.pow(bet/10,.62)} // đạn 10:1, 100:4.2, 1000:17.4, 5000:47 - đạn to không hạ quái to 1 phát
 let fishes=[],bullets=[],parts=[],texts=[],bubbles=[],boss=null,bossTimer=25,frame=0,aimAngle=-Math.PI/2,shake=0,winText=null;
+let firing=false,fireX=0,fireY=0,lastShot=0;
 for(let i=0;i<40;i++)bubbles.push({x:Math.random(),y:Math.random(),r:2+Math.random()*6,s:.2+Math.random()*.6});
 function spawnFish(){const t=TYPES[Math.min(TYPES.length-1,Math.floor(Math.pow(Math.random(),1.6)*TYPES.length))];
- const dir=Math.random()<.5?1:-1;fishes.push({t,x:dir>0?-60:W+60,y:60+Math.random()*(H-260),dir,ph:Math.random()*6.28,amp:14+Math.random()*36,sp:t.sp*(0.8+Math.random()*.5)})}
+ const dir=Math.random()<.5?1:-1;fishes.push({t,x:dir>0?-60:W+60,y:60+Math.random()*(H-260),dir,ph:Math.random()*6.28,amp:14+Math.random()*36,sp:t.sp*(0.85+Math.random()*.55),hp:t.hp,maxhp:t.hp,dash:0,flash:0})}
 for(let i=0;i<14;i++){spawnFish();fishes[i].x=Math.random()*W}
+const FW=['#ffd54a','#ff4081','#40c4ff','#69f0ae','#ff9100','#e040fb','#ffff00'];
 function burst(x,y,c,n){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*7,vy:(Math.random()-.5)*7,l:1,c,r:2+Math.random()*4})}
+function firework(x,y,big){const n=big?90:42;for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(big?3.2:2.2)+Math.random()*(big?6.5:4.5);
+ parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,l:1,c:FW[i%FW.length],r:1.8+Math.random()*3.2,fw:1})}
+ parts.push({x,y,vx:0,vy:0,l:1,c:'#ffffff',r:big?26:16,ring:1})}
 function cannonPos(){return{x:W/2,y:H-58}}
-cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
- const bet=BETS[bi];if(coins<bet){save();return}coins-=bet;const c=cannonPos();aimAngle=Math.atan2(y-c.y,x-c.x);
- bullets.push({x:c.x,y:c.y-30,tx:x,ty:y,bet});beep(700,.08,'square',.04);save()});
-function explode(b){const R=54+bi*14;beep(160,.25,'sawtooth',.07);burst(b.tx,b.ty,'#b3e5fc',22);burst(b.tx,b.ty,'#ffd54a',12);
- let hit=false;
- fishes=fishes.filter(f=>{const d=Math.hypot(f.x-b.tx,f.y-b.ty);if(d<R+f.t.s/2){hit=true;
-   const p=Math.min(.92,f.t.p*(1+bi*.22));if(Math.random()<p){const win=b.bet*f.t.mult;coins+=win;caught++;
-     texts.push({x:f.x,y:f.y,t:'+'+win.toLocaleString('vi'),l:1,c:'#ffe082'});burst(f.x,f.y,'#ffd54a',26);beep(1200,.15,'sine',.06);
-     if(caught%30===0){lv++;texts.push({x:W/2,y:H/2,t:'⭐ LÊN CẤP '+lv,l:1.6,c:'#80deea'})}
-     return false}else{f.flash=6;return true}}return true});
- if(boss){const bx=boss.x,by=boss.y,tailX=bx-boss.dir*95;
-   const dBody=Math.hypot(bx-b.tx,by-b.ty),dTail=Math.hypot(tailX-b.tx,by-b.ty);
-   if(dTail<R+45||dBody<R+80){const p=dTail<R+45?.20+bi*.05:.05+bi*.02;
-     if(Math.random()<p){const win=b.bet*200;coins+=win;winText={t:'🎉 BẮT ĐƯỢC TIÊN CÁ VÀNG!',s:'+'+win.toLocaleString('vi')+' xu',l:3};
-       for(let i=0;i<6;i++)burst(Math.random()*W,Math.random()*H*.6,['#ffd54a','#ff4081','#40c4ff','#69f0ae'][i%4],40);
-       beep(880,.4,'sine',.08);boss=null;bossTimer=45;shake=14}
-     else{boss.flash=6;texts.push({x:bx,y:by-80,t:'Chưa bắt được!',l:1,c:'#ffab91'})}}}
+function shoot(x,y){const bet=BETS[bi];if(coins<bet){save();return false}coins-=bet;const c=cannonPos();
+ aimAngle=Math.atan2(y-c.y,x-c.x);const sp=13.5;
+ bullets.push({x:c.x+Math.cos(aimAngle)*46,y:c.y+Math.sin(aimAngle)*46,vx:Math.cos(aimAngle)*sp,vy:Math.sin(aimAngle)*sp,bet,life:170,trail:[]});
+ beep(760,.07,'square',.035);save();return true}
+function ptr(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+cv.addEventListener('pointerdown',e=>{const p=ptr(e);firing=true;fireX=p.x;fireY=p.y;shoot(p.x,p.y);lastShot=frame});
+cv.addEventListener('pointermove',e=>{if(!firing)return;const p=ptr(e);fireX=p.x;fireY=p.y;const c=cannonPos();aimAngle=Math.atan2(p.y-c.y,p.x-c.x)});
+addEventListener('pointerup',()=>firing=false);cv.addEventListener('pointerleave',()=>firing=false);
+function killFish(f,b){const win=Math.max(b.bet*2,Math.round(b.bet*f.t.mult/dmgOf(b.bet)*1.15));coins+=win;caught++;
+ texts.push({x:f.x,y:f.y-20,t:'+'+win.toLocaleString('vi'),l:1.2,c:'#ffe082'});
+ firework(f.x,f.y,f.t.hp>=32);beep(1200,.18,'sine',.06);if(f.t.hp>=58)shake=Math.max(shake,7);
+ if(caught%30===0){lv++;texts.push({x:W/2,y:H/2,t:'⭐ LÊN CẤP '+lv,l:1.6,c:'#80deea'})}}
+function explode(b){const R=46+bi*10,dmg=dmgOf(b.bet);beep(170,.22,'sawtooth',.06);
+ firework(b.x,b.y,false);burst(b.x,b.y,'#b3e5fc',14);
+ fishes=fishes.filter(f=>{const d=Math.hypot(f.x-b.x,f.y-b.y);if(d<R+f.t.s/2){
+   const fall=1-Math.min(.55,Math.max(0,d-(f.t.s/2))/ (R*1.6));f.hp-=dmg*fall;f.flash=7;
+   texts.push({x:f.x+(Math.random()-.5)*30,y:f.y-f.t.s/2-8,t:'-'+Math.round(dmg*fall),l:.7,c:'#ffab91',sm:1});
+   if(f.hp<=0){killFish(f,b);return false}return true}return true});
+ if(boss){const tailX=boss.x-boss.dir*95;
+   const dBody=Math.hypot(boss.x-b.x,boss.y-b.y),dTail=Math.hypot(tailX-b.x,boss.y-b.y);
+   if(dTail<R+48||dBody<R+82){const tail=dTail<R+48;const dd=dmg*(tail?3:1);boss.hp-=dd;boss.flash=7;
+     firework(b.x,b.y,true);shake=Math.max(shake,tail?8:5);
+     texts.push({x:tail?tailX:boss.x,y:boss.y-92,t:(tail?'ĐUÔI -':'-')+Math.round(dd),l:.9,c:tail?'#ffd54a':'#ffab91'});
+     if(boss.hp<=0){const win=20000+b.bet*10;coins+=win;caught++;
+       winText={t:'🎉 BẮT ĐƯỢC TIÊN CÁ VÀNG!',s:'+'+win.toLocaleString('vi')+' xu',l:3};
+       for(let i=0;i<8;i++)firework(Math.random()*W,Math.random()*H*.6,true);
+       beep(880,.45,'sine',.08);boss=null;bossTimer=45;shake=14}}}
  save()}
+function hpBar(x,y,w,hp,max){if(hp>=max)return;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x-w/2,y,w,7);
+ const r=Math.max(0,hp/max);ctx.fillStyle=r>.5?'#69f0ae':r>.25?'#ffd54a':'#ff5252';ctx.fillRect(x-w/2+1,y+1,(w-2)*r,5)}
 function drawFish(f){ctx.save();ctx.translate(f.x,f.y);ctx.scale(f.dir,1);
- if(f.flash>0){ctx.shadowColor='#fff';ctx.shadowBlur=24;f.flash--}
+ if(f.flash>0){ctx.shadowColor='#fff';ctx.shadowBlur=26;f.flash--}
+ if(f.dash>0){ctx.shadowColor='#80deea';ctx.shadowBlur=18}
  ctx.font=f.t.s+'px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(f.t.e,0,Math.sin(frame*.08+f.ph)*3);ctx.restore();
  ctx.fillStyle='rgba(255,224,130,.95)';ctx.font='bold 12px system-ui';ctx.textAlign='center';
- ctx.fillText('×'+f.t.mult,f.x,f.y+f.t.s/2+12)}
+ ctx.fillText('×'+f.t.mult,f.x,f.y+f.t.s/2+13);
+ if(f.t.hp>=14)hpBar(f.x,f.y-f.t.s/2-14,Math.max(44,f.t.s*.8),f.hp,f.maxhp)}
 function drawBoss(){if(!boss)return;const b=boss;ctx.save();ctx.translate(b.x,b.y);ctx.scale(b.dir,1);
- if(b.flash>0){ctx.shadowColor='#ffd54a';ctx.shadowBlur=40;b.flash--}
+ if(b.flash>0){ctx.shadowColor='#ffd54a';ctx.shadowBlur=44;b.flash--}
  ctx.font='150px serif';ctx.textAlign='center';ctx.textBaseline='middle';
- ctx.shadowColor='rgba(255,200,0,.8)';ctx.shadowBlur=34;ctx.fillText('🧜‍♀️',0,Math.sin(frame*.05)*8);
+ ctx.shadowColor='rgba(255,200,0,.85)';ctx.shadowBlur=36;ctx.fillText('🧜‍♀️',0,Math.sin(frame*.05)*8);
  ctx.font='90px serif';ctx.fillText('🐠',-95,26);ctx.restore();
  ctx.fillStyle='#ffe082';ctx.font='900 20px system-ui';ctx.textAlign='center';
- ctx.fillText('✨ TIÊN CÁ VÀNG ×200 ✨',b.x,b.y-105);
- ctx.fillStyle='#ff5252';ctx.font='bold 14px system-ui';ctx.fillText('🎯 Bắn vào ĐUÔI!',b.x-b.dir*95,b.y+85)}
+ ctx.fillText('✨ TIÊN CÁ VÀNG ✨',b.x,b.y-112);
+ hpBar(b.x,b.y-100,190,b.hp,BOSS_HP);
+ ctx.fillStyle='#ff5252';ctx.font='bold 14px system-ui';ctx.fillText('🎯 Bắn vào ĐUÔI ×3 sát thương!',b.x-b.dir*95,b.y+88)}
 function drawCannon(){const c=cannonPos();ctx.save();ctx.translate(c.x,c.y);
  ctx.fillStyle='#6d4c41';ctx.beginPath();ctx.ellipse(0,26,86,24,0,0,7);ctx.fill();
  ctx.fillStyle='#8d6e63';ctx.beginPath();ctx.ellipse(0,18,70,20,0,0,7);ctx.fill();
@@ -130,21 +152,44 @@ function bg(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#4dd0e
  bubbles.forEach(b=>{b.y-=b.s/H;if(b.y<0){b.y=1;b.x=Math.random()}ctx.beginPath();ctx.arc(b.x*W,b.y*H,b.r,0,7);ctx.fill()})}
 function loop(){frame++;ctx.save();if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.88}
  bg();
- if(Math.random()<.035&&fishes.length<22)spawnFish();
- fishes.forEach(f=>{f.x+=f.dir*f.sp;f.y+=Math.sin(frame*.03+f.ph)*.7;drawFish(f)});
- fishes=fishes.filter(f=>f.x>-110&&f.x<W+110);
+ if(firing&&frame-lastShot>=9){if(shoot(fireX,fireY))lastShot=frame;else firing=false}
+ if(Math.random()<.04&&fishes.length<24)spawnFish();
+ fishes.forEach(f=>{if(f.dash>0)f.dash--;else if(Math.random()<.0016){f.dash=70+Math.random()*70;
+     texts.push({x:f.x,y:f.y-34,t:'💨',l:.6,c:'#fff',sm:1})}
+   const v=f.sp*(f.dash>0?3.6:1);f.x+=f.dir*v;f.y+=Math.sin(frame*.03+f.ph)*.7;
+   if(f.dash>0&&frame%3===0)parts.push({x:f.x-f.dir*f.t.s/2,y:f.y,vx:-f.dir*1.4,vy:(Math.random()-.5)*1.4,l:.7,c:'#b3e5fc',r:3});
+   drawFish(f)});
+ fishes=fishes.filter(f=>f.x>-130&&f.x<W+130);
  if(!boss){bossTimer-=1/60;if(bossTimer<=0){const dir=Math.random()<.5?1:-1;
-   boss={x:dir>0?-170:W+170,y:H*.36,dir,flash:0};$('bossWarn').style.display='block';
-   beep(220,.5,'sawtooth',.08);setTimeout(()=>$('bossWarn').style.display='none',3200)}}
- else{boss.x+=boss.dir*.85;boss.y=H*.36+Math.sin(frame*.02)*26;drawBoss();
-   if(boss.x<-220||boss.x>W+220){boss=null;bossTimer=45}}
- bullets=bullets.filter(b=>{const d=Math.hypot(b.tx-b.x,b.ty-b.y);
-   if(d<26){explode(b);return false}b.x+=(b.tx-b.x)/d*17;b.y+=(b.ty-b.y)/d*17;
-   ctx.font='26px serif';ctx.textAlign='center';ctx.fillText('🕸️',b.x,b.y);return true});
- parts=parts.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.l-=.025;ctx.globalAlpha=Math.max(0,p.l);
-   ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();ctx.globalAlpha=1;return p.l>0});
+   boss={x:dir>0?-170:W+170,y:H*.36,dir,flash:0,hp:BOSS_HP,sp:2.35+Math.random()*.75};$('bossWarn').style.display='block';
+   beep(220,.5,'sawtooth',.08);setTimeout(()=>$('bossWarn').style.display='none',3000)}}
+ else{boss.x+=boss.dir*boss.sp;boss.y=H*.36+Math.sin(frame*.025)*30;drawBoss();
+   if(boss.x<-240||boss.x>W+240){texts.push({x:W/2,y:H*.3,t:'💨 Boss bơi thoát mất lượt!',l:1.6,c:'#ffab91'});boss=null;bossTimer=40}}
+ bullets=bullets.filter(b=>{b.trail.push({x:b.x,y:b.y});if(b.trail.length>9)b.trail.shift();
+   b.x+=b.vx;b.y+=b.vy;b.life--;
+   // nảy thành trái/phải/trên
+   if(b.x<11){b.x=11;b.vx=Math.abs(b.vx);burst(b.x,b.y,'#ffffff',6);beep(980,.05,'sine',.025)}
+   if(b.x>W-11){b.x=W-11;b.vx=-Math.abs(b.vx);burst(b.x,b.y,'#ffffff',6);beep(980,.05,'sine',.025)}
+   if(b.y<11){b.y=11;b.vy=Math.abs(b.vy);burst(b.x,b.y,'#ffffff',6);beep(980,.05,'sine',.025)}
+   let hit=b.y>H-64||b.life<=0;
+   if(!hit)for(const f of fishes){if(Math.hypot(f.x-b.x,f.y-b.y)<f.t.s/2+9){hit=true;break}}
+   if(!hit&&boss&&(Math.hypot(boss.x-b.x,boss.y-b.y)<82||Math.hypot(boss.x-boss.dir*95-b.x,boss.y-b.y)<50))hit=true;
+   if(hit){explode(b);return false}
+   // vệt sáng + viên đạn rõ nét nối đuôi nhau
+   b.trail.forEach((t,i)=>{ctx.globalAlpha=i/b.trail.length*.5;ctx.fillStyle='#ffe082';
+     ctx.beginPath();ctx.arc(t.x,t.y,2+i*.55,0,7);ctx.fill()});ctx.globalAlpha=1;
+   const g=ctx.createRadialGradient(b.x-3,b.y-3,1,b.x,b.y,11);
+   g.addColorStop(0,'#ffffff');g.addColorStop(.45,'#ffd54a');g.addColorStop(1,'#f57c00');
+   ctx.shadowColor='#ffd54a';ctx.shadowBlur=15;ctx.fillStyle=g;
+   ctx.beginPath();ctx.arc(b.x,b.y,9+bi*.7,0,7);ctx.fill();ctx.shadowBlur=0;
+   ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.6;ctx.stroke();return true});
+ parts=parts.filter(p=>{p.x+=p.vx;p.y+=p.vy;if(p.fw)p.vy+=.085;else if(!p.ring)p.vy+=.1;p.l-=p.ring?.06:.022;
+   ctx.globalAlpha=Math.max(0,Math.min(1,p.l));
+   if(p.ring){ctx.strokeStyle=p.c;ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,p.r+(1-p.l)*52,0,7);ctx.stroke()}
+   else{ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}
+   ctx.globalAlpha=1;return p.l>0});
  texts=texts.filter(t=>{t.y-=1;t.l-=.014;ctx.globalAlpha=Math.max(0,Math.min(1,t.l));
-   ctx.fillStyle=t.c;ctx.font='900 24px system-ui';ctx.textAlign='center';ctx.fillText(t.t,t.x,t.y);ctx.globalAlpha=1;return t.l>0});
+   ctx.fillStyle=t.c;ctx.font='900 '+(t.sm?16:24)+'px system-ui';ctx.textAlign='center';ctx.fillText(t.t,t.x,t.y);ctx.globalAlpha=1;return t.l>0});
  drawCannon();
  if(winText){winText.l-=1/60;ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,H*.3,W,150);
    ctx.fillStyle='#ffe082';ctx.font='900 30px system-ui';ctx.textAlign='center';
