@@ -2,7 +2,7 @@
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Bắn Cá Cát Bà — Game bắn cá giải trí</title>
-<meta name="description" content="Bắn Cá Cát Bà: game bắn cá giải trí, pháo rồng săn cá, boss Tiên Cá Vàng. Xu ảo miễn phí, không nạp tiền, không đổi thưởng.">
+<meta name="description" content="Bắn Cá Cát Bà: game bắn cá giải trí, pháo rồng săn cá, boss Tiên Cá Vàng. Nạp xu giải trí 1.000 VND = 1 xu, tối thiểu 10.000 VND. Chỉ nạp, không rút tiền, không đổi thưởng. 18+.">
 <link rel="icon" href="icon-512.png">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4636053912804445" crossorigin="anonymous"></script>
 <style>
@@ -18,6 +18,16 @@ canvas{display:block;width:100%;touch-action:none}
 #bossWarn{position:absolute;top:18%;left:0;right:0;text-align:center;z-index:7;display:none;pointer-events:none}
 #bossWarn div{display:inline-block;background:rgba(183,28,28,.92);border:3px solid #ffd54a;border-radius:16px;padding:14px 22px;font-size:26px;font-weight:900;animation:blink .5s infinite alternate}
 @keyframes blink{from{transform:scale(1)}to{transform:scale(1.07)}}
+#subhud{position:absolute;top:54px;left:0;right:0;display:flex;justify-content:center;gap:6px;z-index:5;pointer-events:none}
+.spill{background:rgba(0,40,60,.72);border:1.5px solid #80deea;border-radius:999px;padding:3px 11px;font-weight:800;font-size:13px;color:#e0f7fa}
+#durbar{position:absolute;bottom:58px;left:10px;right:10px;z-index:5;background:rgba(0,40,60,.78);border:1.5px solid #ffd54a;border-radius:12px;padding:6px 10px;font-size:13px;font-weight:800}
+#durfill{height:10px;background:#263238;border-radius:99px;overflow:hidden;margin-top:4px}
+#durfill div{height:100%;background:linear-gradient(90deg,#ff5252,#ffd54a,#69f0ae);width:100%}
+.sbtn{pointer-events:auto;background:linear-gradient(#26a69a,#00695c);border:2px solid #fff3;border-radius:12px;color:#fff;font-weight:900;font-size:14px;padding:10px 12px;cursor:pointer}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:80;display:none;align-items:center;justify-content:center;padding:16px}
+#modal .box{background:#fff;color:#123;max-width:420px;width:100%;border-radius:18px;padding:20px;text-align:center;max-height:92vh;overflow:auto}
+#modal input{font-size:20px;padding:10px;width:100%;border:2px solid #90a4ae;border-radius:10px;text-align:center;margin:8px 0}
+#modal img{max-width:280px;width:100%}
 #adbar{position:fixed;left:0;right:0;bottom:0;height:60px;background:#e8eef2;color:#8a9aa5;display:flex;align-items:center;justify-content:center;font-size:13px;letter-spacing:2px;z-index:50;border-top:1px solid #cfdbe3}
 body{padding-bottom:60px}
 footer{padding:22px 16px 40px;background:#032032;font-size:14px;line-height:1.7}
@@ -28,18 +38,21 @@ footer a{color:#80deea}footer h2{font-size:17px;margin:14px 0 4px;color:#ffe082}
 <div id="wrap">
 <canvas id="cv"></canvas>
 <div id="hud"><div class="pill">🪙 <span id="coins">0</span></div><div class="pill">⭐ Lv <span id="lv">1</span></div></div>
+<div id="subhud"><span class="spill">🏁 Ải <span id="stage">1</span> · Lượt <span id="round">1</span>/6</span><span class="spill">⏱ <span id="timer">60</span>s</span><span class="spill" id="online">🔌 Đang nối bàn online…</span></div>
+<div id="durbar">🔧 Độ bền súng <span id="durtext"></span><div id="durfill"><div id="durpct"></div></div></div>
 <div id="bossWarn"><div>⚠️ BOSS ĐÃ ĐẾN!<br>TIÊN CÁ VÀNG ✨<br><span style="font-size:16px">Rất trâu, bơi nhanh — bắn vào đuôi ×3 sát thương!</span></div></div>
 <button id="gift">🎁 Nhận 50.000 xu miễn phí</button>
-<div id="bar"><button class="btn" id="minus">−</button><div id="bet">Đạn 10 xu</div><button class="btn" id="plus">+</button></div>
+<div id="bar"><button class="btn" id="minus">−</button><div id="bet">Đạn 10 xu</div><button class="btn" id="plus">+</button><button class="sbtn" id="repair">🔧 Sửa</button><button class="sbtn" id="topup" style="background:linear-gradient(#e91e63,#ad1457)">💳 Nạp xu</button></div>
+<div id="modal"><div class="box" id="modalbox"></div></div>
 </div>
 <footer>
 <h2>Bắn Cá Cát Bà</h2>
-<p>Game bắn cá giải trí: chạm hoặc giữ để pháo rồng bắn đạn nối tiếp, đạn chạm thành nảy lại, trúng quái nổ pháo hoa. Quái càng to càng trâu, cần nhiều phát đạn; đạn lớn sát thương cao hơn nhưng không hạ quái to trong một phát. Boss Tiên Cá Vàng rất trâu và bơi nhanh, bắn vào đuôi sát thương gấp 3. Xu trong game là xu ảo giải trí, tặng miễn phí, không nạp tiền thật, không rút hay đổi thưởng.</p>
+<p>Game bắn cá giải trí: chạm hoặc giữ để pháo rồng bắn đạn nối tiếp, đạn chạm thành nảy lại, trúng quái nổ pháo hoa. Quái càng to càng trâu, cần nhiều phát đạn; đạn lớn sát thương cao hơn nhưng không hạ quái to trong một phát. Boss Tiên Cá Vàng rất trâu và bơi nhanh, bắn vào đuôi sát thương gấp 3. Xu dùng để chơi và sửa súng trong game. Nạp xu qua SePay: 1.000 VND = 1 xu, nạp tối thiểu 10.000 VND. Chỉ nạp vào chơi giải trí — KHÔNG rút tiền, KHÔNG đổi thưởng, KHÔNG chuyển nhượng. Người chơi từ 18 tuổi.</p>
 <div class="dl"><a href="https://gia.hialo.vn/tai-app/Ban-Ca-Cat-Ba.apk">⬇ Tải APK Android</a><a href="https://banca.hialo.vn">▶ Chơi trên web (iOS)</a></div>
 <p><a href="#gioi-thieu">Giới thiệu</a> · <a href="#dieu-khoan">Điều khoản</a> · <a href="#bao-mat">Chính sách bảo mật</a> · <a href="#nguyen-tac">Nguyên tắc người dùng</a> · <a href="#lien-he">Liên hệ</a></p>
 <h2 id="gioi-thieu">Giới thiệu</h2><p>Bắn Cá Cát Bà là trò chơi giải trí vẽ tay bằng canvas, lấy cảm hứng biển Cát Bà, Hải Phòng.</p>
-<h2 id="dieu-khoan">Điều khoản</h2><p>Xu ảo chỉ dùng trong game, không có giá trị tiền thật, không mua bán, không đổi thưởng. Người chơi tự chịu trách nhiệm thời gian chơi của mình.</p>
-<h2 id="bao-mat">Chính sách bảo mật</h2><p>Game không thu thập thông tin cá nhân. Xu và cấp độ lưu trên chính thiết bị của bạn. Trang có thể hiển thị quảng cáo Google AdSense.</p>
+<h2 id="dieu-khoan">Điều khoản</h2><p>Quy định nạp: 1.000 VND = 1 xu, nạp tối thiểu 10.000 VND qua SePay. Xu chỉ dùng chơi và sửa chữa vũ khí trong game; không rút tiền, không đổi thưởng, không chuyển nhượng, không hoàn tiền xu đã nạp. Người chơi từ đủ 18 tuổi. Cấu trúc chơi: mỗi lượt 60 giây, 1 ải gồm 6 lượt, 5 lượt đầu có boss tiểu, lượt cuối boss đại. Bàn online gồm 6 người chơi, thiếu người có máy (bot) lấp chỗ ghi rõ là Máy.</p>
+<h2 id="bao-mat">Chính sách bảo mật</h2><p>Game lưu mã thiết bị ngẫu nhiên, xu, độ bền súng và cấp độ trên máy chủ để nạp xu không bị mất; không thu thập họ tên, số điện thoại hay vị trí. Trang có thể hiển thị quảng cáo Google AdSense.</p>
 <h2 id="nguyen-tac">Nguyên tắc người dùng</h2><p>Chơi vui, lành mạnh; không gian lận, không can thiệp mã nguồn gây hại cho người khác.</p>
 <h2 id="lien-he">Liên hệ</h2><p>Email: hotro@hialo.vn</p>
 <p><a href="privacy.html">Chính sách bảo mật</a> · <a href="terms.html">Điều khoản sử dụng</a> · <a href="xoa-du-lieu.html">Xóa dữ liệu</a></p>
@@ -51,7 +64,17 @@ let W,H;function rs(){W=cv.width=Math.min(innerWidth,520);H=cv.height=Math.min((
 const BETS=[10,50,100,150,500,1000,5000];let bi=+(localStorage.bccb_bi||0);
 let coins=+(localStorage.bccb_coins??200000),lv=+(localStorage.bccb_lv||1),caught=+(localStorage.bccb_caught||0);
 const $=id=>document.getElementById(id);
+let device=localStorage.bccb_device;if(!device){device='d'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.bccb_device=device}
+let dur={};try{dur=JSON.parse(localStorage.bccb_dur||'{}')}catch(e){}BETS.forEach(b=>{if(dur[b]==null)dur[b]=b});
+let stage=+(localStorage.bccb_stage||1),round=+(localStorage.bccb_round||1),roundLeft=60,playSecs=0;
+let coinDrops=[],seats=[],mySeat=-1,ws=null,onlineFish=null,serverBoss=null,remoteShots=[];
+const DROP=[10,10,30,30,30,200,200,500,500,500]; // bé 10, trung 30, lớn 200, lớn nữa 500 (ở đạn 10, nhân theo mức đạn)
+function dropOf(t,bet){return DROP[t]*(bet/10)}
 function save(){localStorage.bccb_coins=coins;localStorage.bccb_lv=lv;localStorage.bccb_bi=bi;localStorage.bccb_caught=caught;
+ localStorage.bccb_dur=JSON.stringify(dur);localStorage.bccb_stage=stage;localStorage.bccb_round=round;
+ const bet=BETS[bi];$('durtext').textContent=dur[bet]+'/'+bet+(dur[bet]<=0?' — HỎNG! Bấm Sửa':'');
+ $('durpct').style.width=Math.max(0,dur[bet]/bet*100)+'%';
+ $('stage').textContent=stage;$('round').textContent=round;$('timer').textContent=Math.ceil(roundLeft);
  $('coins').textContent=coins.toLocaleString('vi');$('lv').textContent=lv;$('bet').textContent='Đạn '+BETS[bi].toLocaleString('vi')+' xu';
  $('gift').style.display=coins<BETS[bi]?'block':'none'}
 $('plus').onclick=()=>{bi=Math.min(BETS.length-1,bi+1);save()};$('minus').onclick=()=>{bi=Math.max(0,bi-1);save()};
@@ -83,7 +106,10 @@ function firework(x,y,big){const n=big?90:42;for(let i=0;i<n;i++){const a=Math.r
  parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,l:1,c:FW[i%FW.length],r:1.8+Math.random()*3.2,fw:1})}
  parts.push({x,y,vx:0,vy:0,l:1,c:'#ffffff',r:big?26:16,ring:1})}
 function cannonPos(){return{x:W/2,y:H-58}}
-function shoot(x,y){const bet=BETS[bi];if(coins<bet){save();return false}coins-=bet;const c=cannonPos();
+function shoot(x,y){const bet=BETS[bi];
+ if(dur[bet]<=0){texts.push({x:W/2,y:H*.62,t:'🔧 Súng hỏng! Bấm Sửa chữa',l:1.2,c:'#ffab91'});firing=false;save();return false}
+ if(coins<bet){save();return false}coins-=bet;dur[bet]=Math.max(0,dur[bet]-1);const c=cannonPos();
+ if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'shot',x:x/W,y:y/H,bet}));
  aimAngle=Math.atan2(y-c.y,x-c.x);const sp=13.5;
  bullets.push({x:c.x+Math.cos(aimAngle)*46,y:c.y+Math.sin(aimAngle)*46,vx:Math.cos(aimAngle)*sp,vy:Math.sin(aimAngle)*sp,bet,life:170,trail:[]});
  beep(760,.07,'square',.035);save();return true}
@@ -91,8 +117,10 @@ function ptr(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W
 cv.addEventListener('pointerdown',e=>{const p=ptr(e);firing=true;fireX=p.x;fireY=p.y;shoot(p.x,p.y);lastShot=frame});
 cv.addEventListener('pointermove',e=>{if(!firing)return;const p=ptr(e);fireX=p.x;fireY=p.y;const c=cannonPos();aimAngle=Math.atan2(p.y-c.y,p.x-c.x)});
 addEventListener('pointerup',()=>firing=false);cv.addEventListener('pointerleave',()=>firing=false);
-function killFish(f,b){const win=Math.max(b.bet*2,Math.round(b.bet*f.t.mult/dmgOf(b.bet)*1.15));coins+=win;caught++;
- texts.push({x:f.x,y:f.y-20,t:'+'+win.toLocaleString('vi'),l:1.2,c:'#ffe082'});
+function killFish(f,b){const ti=TYPES.indexOf(f.t);const win=dropOf(ti,b.bet);caught++;
+ spawnCoinDrop(f.x,f.y,win,ti>=7?14:ti>=5?9:5);
+ if(ws&&ws.readyState===1&&f.sid)ws.send(JSON.stringify({type:'kill',fishId:f.sid}));
+ texts.push({x:f.x,y:f.y-20,t:'🪙 +'+win.toLocaleString('vi'),l:1.2,c:'#ffe082'});
  firework(f.x,f.y,f.t.hp>=32);beep(1200,.18,'sine',.06);if(f.t.hp>=58)shake=Math.max(shake,7);
  if(caught%30===0){lv++;texts.push({x:W/2,y:H/2,t:'⭐ LÊN CẤP '+lv,l:1.6,c:'#80deea'})}}
 function explode(b){const R=46+bi*10,dmg=dmgOf(b.bet);beep(170,.22,'sawtooth',.06);
@@ -106,7 +134,9 @@ function explode(b){const R=46+bi*10,dmg=dmgOf(b.bet);beep(170,.22,'sawtooth',.0
    if(dTail<R+48||dBody<R+82){const tail=dTail<R+48;const dd=dmg*(tail?3:1);boss.hp-=dd;boss.flash=7;
      firework(b.x,b.y,true);shake=Math.max(shake,tail?8:5);
      texts.push({x:tail?tailX:boss.x,y:boss.y-92,t:(tail?'ĐUÔI -':'-')+Math.round(dd),l:.9,c:tail?'#ffd54a':'#ffab91'});
-     if(boss.hp<=0){const win=20000+b.bet*10;coins+=win;caught++;
+     if(boss.hp<=0){const win=(boss.big?10000:3000)*(b.bet/10);caught++;
+       spawnCoinDrop(boss.x,boss.y,win,26);
+       if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'kill',boss:1}));
        winText={t:'🎉 BẮT ĐƯỢC TIÊN CÁ VÀNG!',s:'+'+win.toLocaleString('vi')+' xu',l:3};
        for(let i=0;i<8;i++)firework(Math.random()*W,Math.random()*H*.6,true);
        beep(880,.45,'sine',.08);boss=null;bossTimer=45;shake=14}}}
@@ -126,8 +156,8 @@ function drawBoss(){if(!boss)return;const b=boss;ctx.save();ctx.translate(b.x,b.
  ctx.shadowColor='rgba(255,200,0,.85)';ctx.shadowBlur=36;ctx.fillText('🧜‍♀️',0,Math.sin(frame*.05)*8);
  ctx.font='90px serif';ctx.fillText('🐠',-95,26);ctx.restore();
  ctx.fillStyle='#ffe082';ctx.font='900 20px system-ui';ctx.textAlign='center';
- ctx.fillText('✨ TIÊN CÁ VÀNG ✨',b.x,b.y-112);
- hpBar(b.x,b.y-100,190,b.hp,BOSS_HP);
+ ctx.fillText(b.big?'👑 BOSS ĐẠI TIÊN CÁ VÀNG':'✨ BOSS TIỂU TIÊN CÁ VÀNG',b.x,b.y-112);
+ hpBar(b.x,b.y-100,190,b.hp,b.maxhp||BOSS_HP);
  ctx.fillStyle='#ff5252';ctx.font='bold 14px system-ui';ctx.fillText('🎯 Bắn vào ĐUÔI ×3 sát thương!',b.x-b.dir*95,b.y+88)}
 function drawCannon(){const c=cannonPos();ctx.save();ctx.translate(c.x,c.y);
  ctx.fillStyle='#6d4c41';ctx.beginPath();ctx.ellipse(0,26,86,24,0,0,7);ctx.fill();
@@ -150,20 +180,102 @@ function bg(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#4dd0e
  ctx.fillText('🪸',36,H-118);ctx.fillText('🪸',W-40,H-104);ctx.fillText('🌿',70,H-92);ctx.fillText('🌿',W-78,H-128);ctx.fillText('🐚',W-110,H-76);
  ctx.fillStyle='rgba(255,255,255,.55)';
  bubbles.forEach(b=>{b.y-=b.s/H;if(b.y<0){b.y=1;b.x=Math.random()}ctx.beginPath();ctx.arc(b.x*W,b.y*H,b.r,0,7);ctx.fill()})}
-function loop(){frame++;ctx.save();if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.88}
+function spawnCoinDrop(x,y,total,n){for(let i=0;i<n;i++)coinDrops.push({x,y,vx:(Math.random()-.5)*7,vy:-2-Math.random()*4,t:0,amt:total/n,ph:Math.random()*6.28})}
+function drawCoinDrops(){coinDrops=coinDrops.filter(c=>{c.t+=1/60;
+ if(c.t<2){c.x+=c.vx;c.y+=c.vy;c.vy+=.16;c.vx*=.94; // văng ra quay như con gụ 2 giây
+  const sq=Math.abs(Math.cos(c.t*14+c.ph));
+  ctx.save();ctx.translate(c.x,c.y);ctx.scale(Math.max(.12,sq),1);
+  ctx.shadowColor='#ffd54a';ctx.shadowBlur=16;ctx.fillStyle='#ffd54a';
+  ctx.beginPath();ctx.arc(0,0,11,0,7);ctx.fill();ctx.strokeStyle='#f57f17';ctx.lineWidth=2.5;ctx.stroke();
+  ctx.fillStyle='#f57f17';ctx.font='900 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('₫',0,1);ctx.restore();return true}
+ const tx=52,ty=26,dx=tx-c.x,dy=ty-c.y,d=Math.hypot(dx,dy);
+ if(d<26){coins+=c.amt;beep(1560,.06,'sine',.03);save();return false}
+ c.x+=dx/d*17;c.y+=dy/d*17;
+ ctx.save();ctx.shadowColor='#ffd54a';ctx.shadowBlur=14;ctx.fillStyle='#ffd54a';
+ ctx.beginPath();ctx.arc(c.x,c.y,10,0,7);ctx.fill();ctx.restore();return true})}
+function showModal(html){$('modalbox').innerHTML=html;$('modal').style.display='flex'}
+function hideModal(){$('modal').style.display='none'}
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')hideModal()});
+$('repair').onclick=()=>{const bet=BETS[bi],missing=bet-dur[bet],cost=missing; // 1 độ bền = 1 xu
+ if(missing<=0){showModal('<h3>🔧 Súng còn tốt</h3><p>Độ bền '+dur[bet]+'/'+bet+', chưa cần sửa.</p><br><button class="sbtn" onclick="hideModal()">Đóng</button>');return}
+ showModal('<h3>🔧 Sửa chữa súng đạn '+bet.toLocaleString('vi')+' xu</h3><p>Độ bền hiện tại: <b>'+dur[bet]+'/'+bet+'</b><br>Thiếu '+missing+' độ bền × 1 xu = <b>'+cost.toLocaleString('vi')+' xu</b><br>Xu hiện có: '+Math.floor(coins).toLocaleString('vi')+'</p><br>'+
+ (coins>=cost?'<button class="sbtn" id="doRepair">Sửa ngay '+cost.toLocaleString('vi')+' xu</button>':'<p style="color:#c62828;font-weight:800">Không đủ xu, hãy nạp xu.</p><button class="sbtn" id="goTopup">💳 Nạp xu</button>')+
+ ' <button class="sbtn" style="background:#78909c" onclick="hideModal()">Hủy</button>');
+ const dr=$('doRepair');if(dr)dr.onclick=()=>{coins-=cost;dur[bet]=bet;save();syncServer();hideModal();burst(W/2,H-160,'#69f0ae',36);beep(990,.2,'sine',.06)};
+ const gt=$('goTopup');if(gt)gt.onclick=()=>$('topup').click()};
+$('topup').onclick=()=>{showModal('<h3>💳 Nạp xu SePay</h3><p><b>1.000 VND = 1 xu</b> · Nạp tối thiểu <b>10.000 VND</b> (10 xu)<br>Xu chỉ dùng chơi/sửa súng trong game.<br><b>Không rút tiền, không đổi thưởng.</b> Người chơi 18+.</p>'+
+ '<input id="amt" type="number" min="10000" step="1000" value="50000"><div id="qrbox"></div>'+
+ '<button class="sbtn" id="doOrder">Tạo mã QR nạp</button> <button class="sbtn" style="background:#78909c" onclick="hideModal()">Đóng</button>');
+ $('doOrder').onclick=async()=>{const amount=+$('amt').value;
+  if(amount<10000){$('qrbox').innerHTML='<p style="color:#c62828;font-weight:800">Nạp tối thiểu 10.000 VND</p>';return}
+  $('qrbox').innerHTML='Đang tạo mã…';
+  try{const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device,amount})});
+   const d=await r.json();if(!d.ok){$('qrbox').innerHTML='<p style="color:#c62828">'+d.msg+'</p>';return}
+   $('qrbox').innerHTML='<p>Quét QR chuyển <b>'+amount.toLocaleString('vi')+' VND</b> = <b>'+d.xu+' xu</b><br>Nội dung chuyển khoản giữ nguyên mã <b>'+d.code+'</b></p><img src="'+d.qr+'"><p id="ordst">⏳ Đang chờ thanh toán…</p>';
+   const iv=setInterval(async()=>{try{const s=await(await fetch('/api/order-status?code='+d.code)).json();
+    if(s.status==='paid'){clearInterval(iv);coins=s.coins;save();
+     $('qrbox').innerHTML='<h3 style="color:#2e7d32">✅ Nạp thành công +'+d.xu+' xu</h3><p>Xu hiện có: '+coins.toLocaleString('vi')+'</p>'}}catch(e){}},3000);
+   setTimeout(()=>clearInterval(iv),600000);
+  }catch(e){$('qrbox').innerHTML='<p style="color:#c62828">Lỗi kết nối máy chủ nạp, thử lại sau.</p>'}}};
+async function syncServer(){try{const r=await fetch('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({device,coins:Math.floor(coins),dur,lv})});const d=await r.json();
+ if(d.ok&&d.coins>coins){coins=d.coins;save()}}catch(e){}}
+syncServer();setInterval(syncServer,20000);
+// ===== Bàn online 6 người =====
+function seatPos(seat){const pos=[[.5,.93],[.14,.93],[.86,.93],[.07,.55],[.93,.55],[.5,.07]];const p=pos[seat%6];return{x:p[0]*W,y:p[1]*H}}
+function connectWS(){try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws')}catch(e){return}
+ ws.onopen=()=>{ws.send(JSON.stringify({type:'join',name:'Phúc • Lv'+lv,bet:BETS[bi]}))};
+ ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
+  if(m.type==='joined'){mySeat=m.seat;$('online').textContent='👥 Bàn '+m.room+' · Ghế '+(m.seat+1)+'/6'}
+  if(m.type==='state'){seats=m.seats;stage=m.stage;round=m.round;roundLeft=m.left;
+   onlineFish=m.fish;serverBoss=m.boss;
+   $('online').textContent='👥 Bàn '+m.room+' · '+seats.length+'/6 người';
+   $('stage').textContent=stage;$('round').textContent=round;$('timer').textContent=roundLeft;
+   // quái/boss chung của bàn
+   fishes=onlineFish.map(f=>{const old=fishes.find(o=>o.sid===f.id);
+     return old?Object.assign(old,{x:f.x*W,y:f.y*H,dir:f.dir,dash:f.dash?9:0})
+       :{sid:f.id,t:TYPES[f.t],x:f.x*W,y:f.y*H,dir:f.dir,ph:Math.random()*6.28,amp:20,sp:1,hp:TYPES[f.t].hp,maxhp:TYPES[f.t].hp,dash:0,flash:0}});
+   if(serverBoss){if(!boss||boss.big!==serverBoss.big)boss={big:serverBoss.big,hp:serverBoss.hp,maxhp:serverBoss.maxhp,flash:0};
+     boss.x=serverBoss.x*W;boss.y=serverBoss.y*H;boss.dir=serverBoss.dir;
+     if(boss.hp>serverBoss.hp)boss.hp=serverBoss.hp}
+   else if(boss&&roundLeft<55)boss=null;
+  }
+  if(m.type==='round'){texts.push({x:W/2,y:H*.3,t:(m.big?'👑 BOSS ĐẠI!':'🐠 Boss tiểu')+' Lượt '+m.round+'/6',l:2,c:'#ffe082'});
+   $('bossWarn').style.display='block';setTimeout(()=>$('bossWarn').style.display='none',2600)}
+  if(m.type==='shot'&&m.seat!==mySeat){const p=seatPos(m.seat);
+   remoteShots.push({x:p.x,y:p.y,tx:m.x*W,ty:m.y*H,t:0,bet:m.bet})}
+  if(m.type==='bossEscaped')texts.push({x:W/2,y:H*.3,t:'💨 Boss bơi thoát mất lượt!',l:1.6,c:'#ffab91'});
+ };
+ ws.onclose=()=>{$('online').textContent='🔌 Mất kết nối bàn online, đang nối lại…';setTimeout(connectWS,4000)};
+ ws.onerror=()=>{try{ws.close()}catch(e){}}}
+connectWS();
+function drawSeats(){seats.forEach(s=>{if(s.seat===mySeat)return;const p=seatPos(s.seat);
+ ctx.save();ctx.translate(p.x,p.y);ctx.font='30px serif';ctx.textAlign='center';ctx.fillText('🐲',0,0);
+ ctx.fillStyle='rgba(0,40,60,.78)';const w=ctx.measureText(s.name).width+58;
+ ctx.beginPath();ctx.roundRect(-w/2,8,w,20,9);ctx.fill();
+ ctx.fillStyle=s.bot?'#b0bec5':'#ffe082';ctx.font='bold 11px system-ui';
+ ctx.fillText(s.name+' · '+s.bet,p.x-p.x,p.y-p.y+22);ctx.restore()});
+ remoteShots=remoteShots.filter(r=>{r.t+=1/24;const x=r.x+(r.tx-r.x)*r.t,y=r.y+(r.ty-r.y)*r.t;
+  ctx.shadowColor='#80deea';ctx.shadowBlur=12;ctx.fillStyle='#80deea';
+  ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill();ctx.shadowBlur=0;
+  if(r.t>=1){firework(r.tx,r.ty,false);return false}return true})}
+function loop(){frame++;
+ if(!ws||ws.readyState!==1){roundLeft-=1/60;if(roundLeft<=0){round++;if(round>6){round=1;stage++}roundLeft=60;boss=null;bossTimer=2;save()}
+  $('timer').textContent=Math.ceil(roundLeft)}
+ playSecs+=1/60;if(playSecs>=900){playSecs=0;if(coins>=1){coins-=1;texts.push({x:W/2,y:90,t:'⏱ 15 phút chơi: -1 xu hao mòn',l:1.6,c:'#ffab91'});save()}}ctx.save();if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.88}
  bg();
  if(firing&&frame-lastShot>=9){if(shoot(fireX,fireY))lastShot=frame;else firing=false}
- if(Math.random()<.04&&fishes.length<24)spawnFish();
- fishes.forEach(f=>{if(f.dash>0)f.dash--;else if(Math.random()<.0016){f.dash=70+Math.random()*70;
+ if((!ws||ws.readyState!==1)&&Math.random()<.04&&fishes.length<24)spawnFish();
+ fishes.forEach(f=>{if(ws&&ws.readyState===1){drawFish(f);return}if(f.dash>0)f.dash--;else if(Math.random()<.0016){f.dash=70+Math.random()*70;
      texts.push({x:f.x,y:f.y-34,t:'💨',l:.6,c:'#fff',sm:1})}
    const v=f.sp*(f.dash>0?3.6:1);f.x+=f.dir*v;f.y+=Math.sin(frame*.03+f.ph)*.7;
    if(f.dash>0&&frame%3===0)parts.push({x:f.x-f.dir*f.t.s/2,y:f.y,vx:-f.dir*1.4,vy:(Math.random()-.5)*1.4,l:.7,c:'#b3e5fc',r:3});
    drawFish(f)});
  fishes=fishes.filter(f=>f.x>-130&&f.x<W+130);
- if(!boss){bossTimer-=1/60;if(bossTimer<=0){const dir=Math.random()<.5?1:-1;
-   boss={x:dir>0?-170:W+170,y:H*.36,dir,flash:0,hp:BOSS_HP,sp:2.35+Math.random()*.75};$('bossWarn').style.display='block';
+ if(!boss&&(!ws||ws.readyState!==1)){bossTimer-=1/60;if(bossTimer<=0){const dir=Math.random()<.5?1:-1;
+   boss={big:round===6?1:0,x:dir>0?-170:W+170,y:H*.36,dir,flash:0,hp:round===6?BOSS_HP:260,maxhp:round===6?BOSS_HP:260,sp:2.35+Math.random()*.75};$('bossWarn').style.display='block';
    beep(220,.5,'sawtooth',.08);setTimeout(()=>$('bossWarn').style.display='none',3000)}}
- else{boss.x+=boss.dir*boss.sp;boss.y=H*.36+Math.sin(frame*.025)*30;drawBoss();
+ else if(boss){if(!ws||ws.readyState!==1){boss.x+=boss.dir*boss.sp;boss.y=H*.36+Math.sin(frame*.025)*30}drawBoss();
    if(boss.x<-240||boss.x>W+240){texts.push({x:W/2,y:H*.3,t:'💨 Boss bơi thoát mất lượt!',l:1.6,c:'#ffab91'});boss=null;bossTimer=40}}
  bullets=bullets.filter(b=>{b.trail.push({x:b.x,y:b.y});if(b.trail.length>9)b.trail.shift();
    b.x+=b.vx;b.y+=b.vy;b.life--;
@@ -190,7 +302,7 @@ function loop(){frame++;ctx.save();if(shake>0){ctx.translate((Math.random()-.5)*
    ctx.globalAlpha=1;return p.l>0});
  texts=texts.filter(t=>{t.y-=1;t.l-=.014;ctx.globalAlpha=Math.max(0,Math.min(1,t.l));
    ctx.fillStyle=t.c;ctx.font='900 '+(t.sm?16:24)+'px system-ui';ctx.textAlign='center';ctx.fillText(t.t,t.x,t.y);ctx.globalAlpha=1;return t.l>0});
- drawCannon();
+ drawSeats();drawCoinDrops();drawCannon();
  if(winText){winText.l-=1/60;ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,H*.3,W,150);
    ctx.fillStyle='#ffe082';ctx.font='900 30px system-ui';ctx.textAlign='center';
    ctx.fillText(winText.t,W/2,H*.3+62);ctx.fillStyle='#fff';ctx.font='900 34px system-ui';
